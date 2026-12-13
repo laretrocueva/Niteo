@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 import Observation
+import UniformTypeIdentifiers
 
 @MainActor
 @Observable
@@ -8,7 +9,7 @@ final class AppState {
     var selectedSection: NavigationSection = .smartScan
     var selectedCleanupCategory: CleanupCategoryKind = .userCaches
 
-    // Scan & Clean state
+    // MARK: - Junk Scan & Clean
     var categoryResults: [CleanupCategoryResult] = CleanupCategoryKind.allCases.map {
         CleanupCategoryResult(kind: $0, items: [], accessDenied: false)
     }
@@ -20,26 +21,79 @@ final class AppState {
     var lastCleanReport: CleanReport?
     var showCleanConfirmation: Bool = false
 
-    // Live System Monitor state
+    // MARK: - App Uninstaller
+    var installedApps: [InstalledAppInfo] = []
+    var selectedAppID: UUID?
+    var isScanningApps: Bool = false
+    var isUninstallingApp: Bool = false
+    var lastUninstallReport: UninstallReport?
+
+    // MARK: - Space Lens, Large Files & Duplicates
+    var spaceLensRootURL: URL = FileManager.default.homeDirectoryForCurrentUser
+    var spaceLensStack: [URL] = []
+    var spaceLensEntries: [SpaceLensEntry] = []
+    var isScanningSpaceLens: Bool = false
+
+    var largeFiles: [LargeFileItem] = []
+    var largeFileThreshold: LargeFileSizeThreshold = .mb50
+    var largeFileTypeFilter: LargeFileTypeFilter = .all
+    var largeFilesRootURL: URL?
+    var isScanningLargeFiles: Bool = false
+
+    var duplicateGroups: [DuplicateGroup] = []
+    var duplicatesRootURL: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Downloads", isDirectory: true)
+    var isScanningDuplicates: Bool = false
+    var spaceCleanBanner: String?
+
+    // MARK: - Security Audit
+    var securityAudit: SecurityAuditSnapshot?
+    var isRunningSecurityAudit: Bool = false
+    var appSignatures: [AppSignatureResult] = []
+    var isScanningSignatures: Bool = false
+    var securityFeedback: String?
+
+    // MARK: - Maintenance
+    var runningMaintenanceTask: MaintenanceTaskKind?
+    var maintenanceResults: [MaintenanceTaskKind: MaintenanceTaskResult] = [:]
+
+    // MARK: - Live System Monitor
     var systemSnapshot: SystemSnapshot = .initial
     var cpuHistory: [Double] = []
     var memoryHistory: [Double] = []
 
+    // MARK: - Services
     private let scanner: JunkScannerService
     private let cleaner: SafeCleanerService
+    private let uninstaller: AppUninstallerService
+    private let spaceLens: SpaceLensService
+    private let duplicateFinder: DuplicateFinderService
+    private let securityService: SecurityAuditService
+    private let maintenanceService: MaintenanceService
     private let monitor: SystemMonitorService
     private var monitorTask: Task<Void, Never>?
 
     init(
         scanner: JunkScannerService = JunkScannerService(),
         cleaner: SafeCleanerService = SafeCleanerService(),
+        uninstaller: AppUninstallerService = AppUninstallerService(),
+        spaceLens: SpaceLensService = SpaceLensService(),
+        duplicateFinder: DuplicateFinderService = DuplicateFinderService(),
+        securityService: SecurityAuditService = SecurityAuditService(),
+        maintenanceService: MaintenanceService = MaintenanceService(),
         monitor: SystemMonitorService = SystemMonitorService()
     ) {
         self.scanner = scanner
         self.cleaner = cleaner
+        self.uninstaller = uninstaller
+        self.spaceLens = spaceLens
+        self.duplicateFinder = duplicateFinder
+        self.securityService = securityService
+        self.maintenanceService = maintenanceService
         self.monitor = monitor
         startMonitoring()
     }
+
+    // MARK: - Computed Summaries
 
     var totalScannedBytes: Int64 {
         categoryResults.reduce(0) { $0 + $1.totalBytes }
@@ -61,8 +115,22 @@ final class AppState {
         categoryResults.flatMap { $0.items.filter(\.isSelected) }
     }
 
-    var hasAnyAccessDenied: Bool {
-        categoryResults.contains(where: \.accessDenied)
+    var selectedApp: InstalledAppInfo? {
+        guard let selectedAppID else { return installedApps.first }
+        return installedApps.first(where: { $0.id == selectedAppID }) ?? installedApps.first
+    }
+
+    var filteredLargeFiles: [LargeFileItem] {
+        if largeFileTypeFilter == .all { return largeFiles }
+        return largeFiles.filter { $0.typeCategory == largeFileTypeFilter }
+    }
+
+    var selectedLargeFiles: [LargeFileItem] {
+        largeFiles.filter(\.isSelected)
+    }
+
+    var totalDuplicateReclaimableBytes: Int64 {
+        duplicateGroups.reduce(0) { $0 + $1.reclaimableBytes }
     }
 
     func result(for kind: CleanupCategoryKind) -> CleanupCategoryResult {
@@ -70,12 +138,15 @@ final class AppState {
             ?? CleanupCategoryResult(kind: kind, items: [], accessDenied: false)
     }
 
+    // MARK: - Live Monitoring
+
     func startMonitoring() {
         guard monitorTask == nil else { return }
         monitorTask = Task { [weak self] in
             guard let self else { return }
             while !Task.isCancelled {
-                let snapshot = await self.monitor.captureSnapshot()
+                let includeProcesses = self.selectedSection == .monitor
+                let snapshot = await self.monitor.captureSnapshot(includeProcesses: includeProcesses)
                 self.systemSnapshot = snapshot
                 self.cpuHistory.append(snapshot.cpu.usagePercent)
                 if self.cpuHistory.count > 36 {
@@ -90,19 +161,25 @@ final class AppState {
         }
     }
 
+    // MARK: - Smart Scan & Junk Cleanup
+
     func runSmartScan() async {
         guard !isScanning && !isCleaning else { return }
         isScanning = true
         lastCleanReport = nil
         scanningCategory = CleanupCategoryKind.allCases.first
 
-        let results = await scanner.scanAll { [weak self] kind in
+        async let junkTask = scanner.scanAll { [weak self] kind in
             Task { @MainActor [weak self] in
                 self?.scanningCategory = kind
             }
         }
+        async let securityTask = securityService.runFullAudit()
+
+        let (results, audit) = await (junkTask, securityTask)
 
         categoryResults = results
+        securityAudit = audit
         hasCompletedScan = true
         isScanning = false
         scanningCategory = nil
@@ -124,14 +201,9 @@ final class AppState {
         lastCleanReport = report
         isCleaning = false
 
-        // Refresh scan results so freed items disappear immediately
-        await refreshAfterClean()
-    }
-
-    private func refreshAfterClean() async {
         isScanning = true
-        let results = await scanner.scanAll()
-        categoryResults = results
+        let refreshed = await scanner.scanAll()
+        categoryResults = refreshed
         hasCompletedScan = true
         isScanning = false
         scanningCategory = nil
@@ -153,13 +225,210 @@ final class AppState {
         }
     }
 
+    // MARK: - App Uninstaller
+
+    func scanInstalledApps() async {
+        guard !isScanningApps else { return }
+        isScanningApps = true
+        let apps = await uninstaller.scanInstalledApps()
+        installedApps = apps
+        if selectedAppID == nil || !apps.contains(where: { $0.id == selectedAppID }) {
+            selectedAppID = apps.first?.id
+        }
+        isScanningApps = false
+    }
+
+    func toggleResidual(_ residualID: UUID, for appID: UUID) {
+        guard let appIdx = installedApps.firstIndex(where: { $0.id == appID }),
+              let resIdx = installedApps[appIdx].residuals.firstIndex(where: { $0.id == residualID }) else {
+            return
+        }
+        installedApps[appIdx].residuals[resIdx].isSelected.toggle()
+    }
+
+    func quitRunningApp(bundleIdentifier: String) {
+        let running = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier)
+        for app in running {
+            app.terminate()
+        }
+        Task {
+            try? await Task.sleep(for: .milliseconds(800))
+            await scanInstalledApps()
+        }
+    }
+
+    func uninstallSelectedApp(includeAppBundle: Bool = true) async {
+        guard let app = selectedApp, !isUninstallingApp else { return }
+        isUninstallingApp = true
+        let report = await uninstaller.uninstall(app: app, includeAppBundle: includeAppBundle)
+        lastUninstallReport = report
+        isUninstallingApp = false
+        await scanInstalledApps()
+    }
+
+    // MARK: - Space Lens, Large Files & Duplicates
+
+    func loadSpaceLens(at url: URL, pushHistory: Bool = false) async {
+        isScanningSpaceLens = true
+        if pushHistory {
+            spaceLensStack.append(spaceLensRootURL)
+        }
+        spaceLensRootURL = url
+        spaceLensEntries = await spaceLens.scanDirectoryBreakdown(at: url)
+        isScanningSpaceLens = false
+    }
+
+    func navigateSpaceLensUp() async {
+        if let previous = spaceLensStack.popLast() {
+            await loadSpaceLens(at: previous, pushHistory: false)
+        } else {
+            let parent = spaceLensRootURL.deletingLastPathComponent()
+            if parent.path != spaceLensRootURL.path {
+                await loadSpaceLens(at: parent, pushHistory: false)
+            }
+        }
+    }
+
+    func scanLargeFiles() async {
+        guard !isScanningLargeFiles else { return }
+        isScanningLargeFiles = true
+        let roots = largeFilesRootURL.map { [$0] } ?? SpaceLensService.defaultUserFolders
+        largeFiles = await spaceLens.scanLargeFiles(in: roots, minimumSizeBytes: largeFileThreshold.rawValue)
+        isScanningLargeFiles = false
+    }
+
+    func toggleLargeFile(_ id: UUID) {
+        guard let idx = largeFiles.firstIndex(where: { $0.id == id }) else { return }
+        largeFiles[idx].isSelected.toggle()
+    }
+
+    func trashSelectedLargeFiles() async {
+        let urls = selectedLargeFiles.map(\.url)
+        guard !urls.isEmpty else { return }
+        let report = await spaceLens.moveFilesToTrash(urls)
+        spaceCleanBanner = "Se movieron \(report.cleanedCount) archivos a la Papelera (\(ByteFormatting.format(report.freedBytes)))."
+        await scanLargeFiles()
+    }
+
+    func scanDuplicates() async {
+        guard !isScanningDuplicates else { return }
+        isScanningDuplicates = true
+        duplicateGroups = await duplicateFinder.findDuplicates(in: [duplicatesRootURL], minimumSizeBytes: 512_000)
+        isScanningDuplicates = false
+    }
+
+    func toggleDuplicateFile(_ fileID: UUID, in groupID: UUID) {
+        guard let gIdx = duplicateGroups.firstIndex(where: { $0.id == groupID }),
+              let fIdx = duplicateGroups[gIdx].files.firstIndex(where: { $0.id == fileID }) else {
+            return
+        }
+        let currentlySelected = duplicateGroups[gIdx].files[fIdx].isSelectedForRemoval
+        if !currentlySelected {
+            // Never allow selecting every single copy — always protect at least 1 original!
+            let selectedCount = duplicateGroups[gIdx].files.filter(\.isSelectedForRemoval).count
+            guard selectedCount < duplicateGroups[gIdx].maxSafeRemovableCount else { return }
+        }
+        duplicateGroups[gIdx].files[fIdx].isSelectedForRemoval.toggle()
+    }
+
+    func trashSelectedDuplicates() async {
+        let urls = duplicateGroups.flatMap { group in
+            let safeSelected = group.files.filter(\.isSelectedForRemoval)
+            // Extra safety guard: never delete all copies in any group
+            let capped = safeSelected.prefix(group.maxSafeRemovableCount)
+            return capped.map(\.url)
+        }
+        guard !urls.isEmpty else { return }
+        let report = await spaceLens.moveFilesToTrash(urls)
+        spaceCleanBanner = "Duplicados movidos a la Papelera: \(report.cleanedCount) copias (\(ByteFormatting.format(report.freedBytes)))."
+        await scanDuplicates()
+    }
+
+    func pickFolder(title: String) -> URL? {
+        let panel = NSOpenPanel()
+        panel.title = title
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        return panel.runModal() == .OK ? panel.url : nil
+    }
+
+    // MARK: - Security Audit
+
+    func runSecurityAudit() async {
+        guard !isRunningSecurityAudit else { return }
+        isRunningSecurityAudit = true
+        securityAudit = await securityService.runFullAudit()
+        isRunningSecurityAudit = false
+    }
+
+    func scanAppSignatures() async {
+        guard !isScanningSignatures else { return }
+        isScanningSignatures = true
+        appSignatures = await securityService.scanAppSignatures()
+        isScanningSignatures = false
+    }
+
+    func removeUserLaunchAgent(_ item: LaunchItemInfo) async {
+        let result = await securityService.removeUserLaunchAgent(item)
+        switch result {
+        case .success:
+            securityFeedback = "Agente «\(item.label)» desactivado y movido a la Papelera."
+            await runSecurityAudit()
+        case .failure(let error):
+            securityFeedback = "No se pudo eliminar «\(item.label)»: \(error.localizedDescription)"
+        }
+    }
+
+    // MARK: - Maintenance & Export
+
+    func runMaintenanceTask(_ kind: MaintenanceTaskKind) async {
+        guard runningMaintenanceTask == nil else { return }
+        runningMaintenanceTask = kind
+        let result = await maintenanceService.runTask(kind)
+        maintenanceResults[kind] = result
+        runningMaintenanceTask = nil
+    }
+
+    func exportHealthReport() {
+        let markdown = MaintenanceService.generateHealthReportMarkdown(
+            snapshot: systemSnapshot,
+            security: securityAudit,
+            totalReclaimableBytes: totalScannedBytes
+        )
+        let panel = NSSavePanel()
+        panel.title = "Exportar informe de salud de Niteo"
+        panel.nameFieldStringValue = "Niteo-Informe-Salud.md"
+        panel.allowedContentTypes = [.plainText]
+        if panel.runModal() == .OK, let destination = panel.url {
+            try? markdown.write(to: destination, atomically: true, encoding: .utf8)
+        }
+    }
+
+    // MARK: - System Utilities
+
     func revealInFinder(_ url: URL) {
         NSWorkspace.shared.activateFileViewerSelecting([url])
+    }
+
+    func openItem(_ url: URL) {
+        NSWorkspace.shared.open(url)
     }
 
     func openFullDiskAccessSettings() {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
             NSWorkspace.shared.open(url)
         }
+    }
+
+    func openSecuritySettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    func openActivityMonitor() {
+        let url = URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app")
+        NSWorkspace.shared.open(url)
     }
 }

@@ -61,11 +61,28 @@ actor SafeCleanerService {
     }
 
     nonisolated func validateSafePath(_ targetURL: URL, for category: CleanupCategoryKind) throws {
-        let allowedRoot = locations.url(for: category).resolvingSymlinksInPath().standardizedFileURL
         let target = targetURL.resolvingSymlinksInPath().standardizedFileURL
+        let allowedRoots = locations.roots(for: category).map {
+            $0.resolvingSymlinksInPath().standardizedFileURL
+        }
 
-        let rootPath = allowedRoot.path.hasSuffix("/") ? allowedRoot.path : allowedRoot.path + "/"
-        guard target.path != allowedRoot.path, target.path.hasPrefix(rootPath) else {
+        if category == .developerCaches {
+            // Developer cache targets are the exact configured cache directories themselves or children inside them
+            let isAllowed = allowedRoots.contains { root in
+                let rootPath = root.path.hasSuffix("/") ? root.path : root.path + "/"
+                return target.path == root.path || target.path.hasPrefix(rootPath)
+            }
+            guard isAllowed else {
+                throw SafeCleanerError.protectedPath(target.path)
+            }
+            return
+        }
+
+        let isInsideAllowedRoot = allowedRoots.contains { root in
+            let rootPath = root.path.hasSuffix("/") ? root.path : root.path + "/"
+            return target.path != root.path && target.path.hasPrefix(rootPath)
+        }
+        guard isInsideAllowedRoot else {
             throw SafeCleanerError.protectedPath(target.path)
         }
     }

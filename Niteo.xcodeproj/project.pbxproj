@@ -7,13 +7,20 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0884FAF114B5EBCE97F30E61 /* SecurityModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA4D5038A2076F8980425DC7 /* SecurityModels.swift */; };
+		0A23152FC3BF8B7E980AD9FD /* SpaceLensView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD97CD6546E7B5C06651D62C /* SpaceLensView.swift */; };
+		127FFC50CC3F4DDD8EE12667 /* SpaceLensModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A16044D7967079CBDF27472E /* SpaceLensModels.swift */; };
 		3D115A600A6D5C4AA3FD058A /* CleanupModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E611408F6893CEA67C5C9E4B /* CleanupModels.swift */; };
+		3E10803AF9BF4C458AFE2453 /* AppUninstallerModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21C8DA867D52C66349ADBD5B /* AppUninstallerModels.swift */; };
 		47CF79E4E94C15120B5E4600 /* SystemMonitorService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48DDF10D7D5AC94B2D495EE7 /* SystemMonitorService.swift */; };
+		4D66AFEC7B50F784BFA70C47 /* CommandRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35BB231F33E5543845D67391 /* CommandRunner.swift */; };
+		4E71058CB7523C705CEE15EB /* MaintenanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F3CC3F0C7645CCB61D4E1FB /* MaintenanceView.swift */; };
 		58CF1E8206B46CF2B25B1FAB /* SmartScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAF990F8168A91F545E32E61 /* SmartScanView.swift */; };
 		5C411E2F58CCE685DA71E81D /* NiteoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71D8A7058343782F7ED78BF2 /* NiteoApp.swift */; };
 		622BB12EC503573B7FEDF97C /* JunkCleanupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EA3CC6DACFDBAD56F5FD343 /* JunkCleanupView.swift */; };
-		764E6BD83640CEFA6B820C9B /* ComingSoonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4777801FEA0F07314D7402 /* ComingSoonView.swift */; };
+		6970AB20CDCD24AD64B4E2AD /* DuplicateFinderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBB144A1253AE3F8EFF09D3D /* DuplicateFinderService.swift */; };
 		7B40AE1E85356C911BF98A1C /* NiteoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2332340BDF71E951114A746 /* NiteoTests.swift */; };
+		7B521AA78A12375EF979EAC3 /* AppUninstallerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C98CE3A149D5909A7420CE5 /* AppUninstallerService.swift */; };
 		8E44CB9C947ED28E810C7ADE /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF4936617795D6661579AB9A /* AppState.swift */; };
 		920EDFFD8F6DE0C02AB58F06 /* SafeCleanerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7418F059334C8B6A7B2F7952 /* SafeCleanerService.swift */; };
 		93087FDAEB8F10FF092A6136 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8827E3ADBAC4DB0ADD4EE677 /* Assets.xcassets */; };
@@ -21,7 +28,12 @@
 		B7D28F93A354CF54CC460608 /* SystemMonitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A4F3A8EC3EB97520619340A /* SystemMonitorView.swift */; };
 		C44451AE33D32F2ECABD02EE /* NavigationSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8424B8A14A251CDF119D2170 /* NavigationSection.swift */; };
 		D114BCB0FF20D3997D8A1922 /* SystemMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BE46732B94674DCAE1A189B /* SystemMetrics.swift */; };
+		D99EB22D60F094D6CB487649 /* SecurityAuditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71E5F0ED4090C421715803CB /* SecurityAuditView.swift */; };
+		E8611858733BA3715B3D94CE /* MaintenanceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C4E8B98BCF69FA29AA9C9B9 /* MaintenanceService.swift */; };
 		E9144D5A98BD7A7E98A524A7 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0496887983740DFF28F48B8E /* ContentView.swift */; };
+		EDDF48AC1D258E0B5C6B63AF /* SecurityAuditService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F3ECF7F90EF222DD6A2561 /* SecurityAuditService.swift */; };
+		F2A2E0AD543C99620DE1BDE0 /* SpaceLensService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57B82D3BE9140DAF894BA4D5 /* SpaceLensService.swift */; };
+		F7A401D6CD6594EF33588408 /* UninstallerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E59B23A339EFD5C4B212591 /* UninstallerView.swift */; };
 		FEBB8524A0B14D594AA997F4 /* MenuBarMonitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4F74FEC0FBC47C18E3ACFCB /* MenuBarMonitorView.swift */; };
 /* End PBXBuildFile section */
 
@@ -37,23 +49,35 @@
 
 /* Begin PBXFileReference section */
 		0496887983740DFF28F48B8E /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		0C98CE3A149D5909A7420CE5 /* AppUninstallerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUninstallerService.swift; sourceTree = "<group>"; };
+		1C4E8B98BCF69FA29AA9C9B9 /* MaintenanceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MaintenanceService.swift; sourceTree = "<group>"; };
 		1EA3CC6DACFDBAD56F5FD343 /* JunkCleanupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JunkCleanupView.swift; sourceTree = "<group>"; };
+		21C8DA867D52C66349ADBD5B /* AppUninstallerModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUninstallerModels.swift; sourceTree = "<group>"; };
 		247C2F249042F1F47E262F0B /* Niteo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Niteo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		35BB231F33E5543845D67391 /* CommandRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandRunner.swift; sourceTree = "<group>"; };
 		46E93A3348384010ABA06E10 /* JunkScannerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JunkScannerService.swift; sourceTree = "<group>"; };
 		48DDF10D7D5AC94B2D495EE7 /* SystemMonitorService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMonitorService.swift; sourceTree = "<group>"; };
-		4D4777801FEA0F07314D7402 /* ComingSoonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComingSoonView.swift; sourceTree = "<group>"; };
+		57B82D3BE9140DAF894BA4D5 /* SpaceLensService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceLensService.swift; sourceTree = "<group>"; };
 		5BE46732B94674DCAE1A189B /* SystemMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMetrics.swift; sourceTree = "<group>"; };
 		6A4F3A8EC3EB97520619340A /* SystemMonitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMonitorView.swift; sourceTree = "<group>"; };
 		71D8A7058343782F7ED78BF2 /* NiteoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NiteoApp.swift; sourceTree = "<group>"; };
+		71E5F0ED4090C421715803CB /* SecurityAuditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityAuditView.swift; sourceTree = "<group>"; };
 		7418F059334C8B6A7B2F7952 /* SafeCleanerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafeCleanerService.swift; sourceTree = "<group>"; };
 		8424B8A14A251CDF119D2170 /* NavigationSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationSection.swift; sourceTree = "<group>"; };
 		8827E3ADBAC4DB0ADD4EE677 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		8E59B23A339EFD5C4B212591 /* UninstallerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UninstallerView.swift; sourceTree = "<group>"; };
+		8F3CC3F0C7645CCB61D4E1FB /* MaintenanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MaintenanceView.swift; sourceTree = "<group>"; };
 		A13848F39A22C28FCF9271BA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A16044D7967079CBDF27472E /* SpaceLensModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceLensModels.swift; sourceTree = "<group>"; };
 		A2332340BDF71E951114A746 /* NiteoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NiteoTests.swift; sourceTree = "<group>"; };
 		B4F74FEC0FBC47C18E3ACFCB /* MenuBarMonitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarMonitorView.swift; sourceTree = "<group>"; };
 		BE09D05D154097948FDC0475 /* NiteoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NiteoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CAF990F8168A91F545E32E61 /* SmartScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartScanView.swift; sourceTree = "<group>"; };
+		D1F3ECF7F90EF222DD6A2561 /* SecurityAuditService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityAuditService.swift; sourceTree = "<group>"; };
+		DA4D5038A2076F8980425DC7 /* SecurityModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityModels.swift; sourceTree = "<group>"; };
 		E611408F6893CEA67C5C9E4B /* CleanupModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupModels.swift; sourceTree = "<group>"; };
+		FBB144A1253AE3F8EFF09D3D /* DuplicateFinderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuplicateFinderService.swift; sourceTree = "<group>"; };
+		FD97CD6546E7B5C06651D62C /* SpaceLensView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceLensView.swift; sourceTree = "<group>"; };
 		FF4936617795D6661579AB9A /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -70,12 +94,15 @@
 		06479DD38261A3C05D7D957E /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				4D4777801FEA0F07314D7402 /* ComingSoonView.swift */,
 				0496887983740DFF28F48B8E /* ContentView.swift */,
 				1EA3CC6DACFDBAD56F5FD343 /* JunkCleanupView.swift */,
+				8F3CC3F0C7645CCB61D4E1FB /* MaintenanceView.swift */,
 				B4F74FEC0FBC47C18E3ACFCB /* MenuBarMonitorView.swift */,
+				71E5F0ED4090C421715803CB /* SecurityAuditView.swift */,
 				CAF990F8168A91F545E32E61 /* SmartScanView.swift */,
+				FD97CD6546E7B5C06651D62C /* SpaceLensView.swift */,
 				6A4F3A8EC3EB97520619340A /* SystemMonitorView.swift */,
+				8E59B23A339EFD5C4B212591 /* UninstallerView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -83,8 +110,11 @@
 		09BBF753FE4983760C626C8C /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				21C8DA867D52C66349ADBD5B /* AppUninstallerModels.swift */,
 				E611408F6893CEA67C5C9E4B /* CleanupModels.swift */,
 				8424B8A14A251CDF119D2170 /* NavigationSection.swift */,
+				DA4D5038A2076F8980425DC7 /* SecurityModels.swift */,
+				A16044D7967079CBDF27472E /* SpaceLensModels.swift */,
 				5BE46732B94674DCAE1A189B /* SystemMetrics.swift */,
 			);
 			path = Models;
@@ -101,8 +131,14 @@
 		889008D18E326C0D1574976B /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				0C98CE3A149D5909A7420CE5 /* AppUninstallerService.swift */,
+				35BB231F33E5543845D67391 /* CommandRunner.swift */,
+				FBB144A1253AE3F8EFF09D3D /* DuplicateFinderService.swift */,
 				46E93A3348384010ABA06E10 /* JunkScannerService.swift */,
+				1C4E8B98BCF69FA29AA9C9B9 /* MaintenanceService.swift */,
 				7418F059334C8B6A7B2F7952 /* SafeCleanerService.swift */,
+				D1F3ECF7F90EF222DD6A2561 /* SecurityAuditService.swift */,
+				57B82D3BE9140DAF894BA4D5 /* SpaceLensService.swift */,
 				48DDF10D7D5AC94B2D495EE7 /* SystemMonitorService.swift */,
 			);
 			path = Services;
@@ -240,19 +276,31 @@
 			buildActionMask = 2147483647;
 			files = (
 				8E44CB9C947ED28E810C7ADE /* AppState.swift in Sources */,
+				3E10803AF9BF4C458AFE2453 /* AppUninstallerModels.swift in Sources */,
+				7B521AA78A12375EF979EAC3 /* AppUninstallerService.swift in Sources */,
 				3D115A600A6D5C4AA3FD058A /* CleanupModels.swift in Sources */,
-				764E6BD83640CEFA6B820C9B /* ComingSoonView.swift in Sources */,
+				4D66AFEC7B50F784BFA70C47 /* CommandRunner.swift in Sources */,
 				E9144D5A98BD7A7E98A524A7 /* ContentView.swift in Sources */,
+				6970AB20CDCD24AD64B4E2AD /* DuplicateFinderService.swift in Sources */,
 				622BB12EC503573B7FEDF97C /* JunkCleanupView.swift in Sources */,
 				A050885AA0E16BC5F1EC14F5 /* JunkScannerService.swift in Sources */,
+				E8611858733BA3715B3D94CE /* MaintenanceService.swift in Sources */,
+				4E71058CB7523C705CEE15EB /* MaintenanceView.swift in Sources */,
 				FEBB8524A0B14D594AA997F4 /* MenuBarMonitorView.swift in Sources */,
 				C44451AE33D32F2ECABD02EE /* NavigationSection.swift in Sources */,
 				5C411E2F58CCE685DA71E81D /* NiteoApp.swift in Sources */,
 				920EDFFD8F6DE0C02AB58F06 /* SafeCleanerService.swift in Sources */,
+				EDDF48AC1D258E0B5C6B63AF /* SecurityAuditService.swift in Sources */,
+				D99EB22D60F094D6CB487649 /* SecurityAuditView.swift in Sources */,
+				0884FAF114B5EBCE97F30E61 /* SecurityModels.swift in Sources */,
 				58CF1E8206B46CF2B25B1FAB /* SmartScanView.swift in Sources */,
+				127FFC50CC3F4DDD8EE12667 /* SpaceLensModels.swift in Sources */,
+				F2A2E0AD543C99620DE1BDE0 /* SpaceLensService.swift in Sources */,
+				0A23152FC3BF8B7E980AD9FD /* SpaceLensView.swift in Sources */,
 				D114BCB0FF20D3997D8A1922 /* SystemMetrics.swift in Sources */,
 				47CF79E4E94C15120B5E4600 /* SystemMonitorService.swift in Sources */,
 				B7D28F93A354CF54CC460608 /* SystemMonitorView.swift in Sources */,
+				F7A401D6CD6594EF33588408 /* UninstallerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -330,7 +378,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 10;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -351,7 +399,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -414,7 +462,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 10;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -429,7 +477,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

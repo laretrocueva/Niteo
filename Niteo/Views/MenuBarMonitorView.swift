@@ -8,7 +8,7 @@ struct MenuBarMonitorView: View {
     var body: some View {
         let snapshot = appState.systemSnapshot
 
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Label("Niteo", systemImage: "sparkles")
                     .font(.headline)
@@ -19,7 +19,7 @@ struct MenuBarMonitorView: View {
                     .foregroundStyle(.secondary)
             }
 
-            VStack(spacing: 10) {
+            VStack(spacing: 9) {
                 MenuMetricBar(
                     icon: "cpu",
                     title: "CPU",
@@ -41,6 +41,21 @@ struct MenuBarMonitorView: View {
                     percent: snapshot.disk.usagePercent,
                     tint: snapshot.disk.usagePercent > 85 ? .orange : .teal
                 )
+            }
+
+            HStack(spacing: 12) {
+                Label(ByteFormatting.formatSpeed(snapshot.network.bytesInPerSec), systemImage: "arrow.down")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                Label(ByteFormatting.formatSpeed(snapshot.network.bytesOutPerSec), systemImage: "arrow.up")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                Spacer()
+                if snapshot.battery.hasBattery {
+                    Label("\(snapshot.battery.currentPercent)%", systemImage: snapshot.battery.isCharging ? "battery.100percent.bolt" : "battery.100percent")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(.green)
+                }
             }
 
             Divider()
@@ -78,7 +93,7 @@ struct MenuBarMonitorView: View {
             }
         }
         .padding(14)
-        .frame(width: 300)
+        .frame(width: 310)
     }
 
     private func openMainWindow() {

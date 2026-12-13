@@ -12,17 +12,22 @@ struct SystemMonitorView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Monitor de Rendimiento")
                             .font(.title2.bold())
-                        Text("Lectura nativa en tiempo real cada 2 segundos")
+                        Text("Telemetría nativa Darwin/Mach en tiempo real (CPU, RAM, disco, red y procesos)")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Label("Activo", systemImage: "circle.fill")
+                    Button("Monitor de Actividad") {
+                        appState.openActivityMonitor()
+                    }
+                    .buttonStyle(.bordered)
+
+                    Label("En vivo", systemImage: "circle.fill")
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.green)
                 }
 
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 16)], spacing: 16) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 245), spacing: 16)], spacing: 16) {
                     MetricGaugeCard(
                         title: "CPU",
                         icon: "cpu",
@@ -78,9 +83,68 @@ struct SystemMonitorView: View {
                     )
                 }
 
+                networkAndProcessesRow(snapshot)
+
                 systemInfoStrip(snapshot)
             }
             .padding(24)
+        }
+    }
+
+    private func networkAndProcessesRow(_ snapshot: SystemSnapshot) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 16) {
+                HStack(spacing: 12) {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .font(.title2)
+                        .foregroundStyle(.cyan)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Red · Descarga")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text(ByteFormatting.formatSpeed(snapshot.network.bytesInPerSec))
+                            .font(.headline.monospacedDigit())
+                    }
+                    Spacer()
+                }
+                .padding(14)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color(nsColor: .controlBackgroundColor))
+                )
+
+                HStack(spacing: 12) {
+                    Image(systemName: "arrow.up.circle.fill")
+                        .font(.title2)
+                        .foregroundStyle(.indigo)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Red · Subida")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text(ByteFormatting.formatSpeed(snapshot.network.bytesOutPerSec))
+                            .font(.headline.monospacedDigit())
+                    }
+                    Spacer()
+                }
+                .padding(14)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color(nsColor: .controlBackgroundColor))
+                )
+            }
+
+            HStack(alignment: .top, spacing: 16) {
+                ProcessListCard(
+                    title: "Top Procesos · CPU",
+                    processes: snapshot.topCPUProcesses,
+                    mode: .cpu
+                )
+                ProcessListCard(
+                    title: "Top Procesos · Memoria",
+                    processes: snapshot.topMemoryProcesses,
+                    mode: .memory
+                )
+            }
         }
     }
 
@@ -91,16 +155,65 @@ struct SystemMonitorView: View {
             InfoPill(label: "Arquitectura", value: snapshot.architecture)
             Divider().frame(height: 28)
             InfoPill(label: "Tiempo encendido", value: snapshot.formattedUptime)
+            if snapshot.battery.hasBattery {
+                Divider().frame(height: 28)
+                InfoPill(
+                    label: "Batería",
+                    value: "\(snapshot.battery.currentPercent)% · \(snapshot.battery.cycleCount) ciclos"
+                )
+            }
             Spacer()
         }
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(Color(nsColor: .controlBackgroundColor))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
-                )
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
+        )
+    }
+}
+
+private struct ProcessListCard: View {
+    enum Mode { case cpu, memory }
+
+    let title: String
+    let processes: [ProcessSample]
+    let mode: Mode
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(.headline)
+
+            if processes.isEmpty {
+                Text("Recopilando procesos...")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 8)
+            } else {
+                ForEach(processes) { proc in
+                    HStack {
+                        Text(proc.name)
+                            .font(.caption.weight(.medium))
+                            .lineLimit(1)
+                        Spacer()
+                        Text(
+                            mode == .cpu
+                                ? String(format: "%.1f%%", proc.cpuPercent)
+                                : ByteFormatting.format(proc.memoryBytes)
+                        )
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Color(nsColor: .controlBackgroundColor))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
         )
     }
 }
@@ -157,10 +270,7 @@ private struct MetricGaugeCard: View {
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(Color(nsColor: .controlBackgroundColor))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
-                )
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
         )
     }
 }
@@ -224,10 +334,7 @@ private struct SparklineCard: View {
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(Color(nsColor: .controlBackgroundColor))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
-                )
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
         )
     }
 }

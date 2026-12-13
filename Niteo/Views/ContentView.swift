@@ -8,13 +8,23 @@ struct ContentView: View {
 
         NavigationSplitView {
             sidebar
-                .navigationSplitViewColumnWidth(min: 225, ideal: 245, max: 280)
+                .navigationSplitViewColumnWidth(min: 230, ideal: 250, max: 285)
         } detail: {
             detailView
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color(nsColor: .windowBackgroundColor))
         }
         .navigationTitle(appState.selectedSection.title)
+        .toolbar {
+            ToolbarItem(placement: .automatic) {
+                Button {
+                    appState.exportHealthReport()
+                } label: {
+                    Label("Exportar informe", systemImage: "square.and.arrow.up")
+                }
+                .help("Exportar informe de salud del Mac en Markdown")
+            }
+        }
         .alert("Confirmar limpieza segura", isPresented: $state.showCleanConfirmation) {
             Button("Cancelar", role: .cancel) {}
             Button("Limpiar ahora", role: .destructive) {
@@ -39,7 +49,7 @@ struct ContentView: View {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .fill(
                             LinearGradient(
-                                colors: [Color(red: 0.04, green: 0.72, blue: 0.85), Color(red: 0.16, green: 0.36, blue: 0.90)],
+                                colors: [Color(red: 0.04, green: 0.78, blue: 0.86), Color(red: 0.16, green: 0.34, blue: 0.88)],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
@@ -53,7 +63,7 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Niteo")
                         .font(.system(size: 16, weight: .bold, design: .rounded))
-                    Text("v0.1.0 · macOS")
+                    Text("v1.0.0 · Suite macOS")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -63,17 +73,12 @@ struct ContentView: View {
             .padding(.vertical, 14)
 
             List(selection: $state.selectedSection) {
-                Section("Mantenimiento") {
-                    ForEach(NavigationSection.allCases.filter(\.isAvailable)) { section in
-                        SidebarRow(section: section, badgeText: badge(for: section))
-                            .tag(section)
-                    }
-                }
-
-                Section("Próximas fases") {
-                    ForEach(NavigationSection.allCases.filter { !$0.isAvailable }) { section in
-                        SidebarRow(section: section, badgeText: section.phaseBadge)
-                            .tag(section)
+                ForEach(NavigationSection.Group.allCases, id: \.self) { group in
+                    Section(group.rawValue) {
+                        ForEach(NavigationSection.allCases.filter { $0.group == group }) { section in
+                            SidebarRow(section: section, badgeText: badge(for: section))
+                                .tag(section)
+                        }
                     }
                 }
             }
@@ -109,6 +114,11 @@ struct ContentView: View {
         case .cleanup:
             guard appState.hasCompletedScan, appState.totalScannedBytes > 0 else { return nil }
             return ByteFormatting.format(appState.totalScannedBytes)
+        case .uninstaller:
+            return appState.installedApps.isEmpty ? nil : "\(appState.installedApps.count)"
+        case .security:
+            guard let audit = appState.securityAudit else { return nil }
+            return "\(audit.scorePercent)%"
         case .monitor:
             return "\(Int(appState.systemSnapshot.cpu.usagePercent.rounded()))%"
         default:
@@ -123,10 +133,16 @@ struct ContentView: View {
             SmartScanView()
         case .cleanup:
             JunkCleanupView()
+        case .uninstaller:
+            UninstallerView()
+        case .spaceLens:
+            SpaceLensView()
+        case .security:
+            SecurityAuditView()
+        case .maintenance:
+            MaintenanceView()
         case .monitor:
             SystemMonitorView()
-        case .uninstaller, .spaceLens, .security:
-            ComingSoonView(section: appState.selectedSection)
         }
     }
 }
@@ -139,20 +155,16 @@ private struct SidebarRow: View {
         HStack(spacing: 8) {
             Image(systemName: section.systemImage)
                 .frame(width: 18)
-                .foregroundStyle(section.isAvailable ? Color.accentColor : Color.secondary)
+                .foregroundStyle(Color.accentColor)
             Text(section.title)
-                .foregroundStyle(section.isAvailable ? .primary : .secondary)
             Spacer()
             if let badgeText {
                 Text(badgeText)
-                    .font(.caption2.weight(.medium))
+                    .font(.caption2.weight(.medium).monospacedDigit())
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(
-                        Capsule()
-                            .fill(section.isAvailable ? Color.accentColor.opacity(0.14) : Color.secondary.opacity(0.14))
-                    )
-                    .foregroundStyle(section.isAvailable ? Color.accentColor : Color.secondary)
+                    .background(Capsule().fill(Color.accentColor.opacity(0.14)))
+                    .foregroundStyle(Color.accentColor)
             }
         }
         .padding(.vertical, 2)

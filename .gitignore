@@ -5,6 +5,8 @@
 
 # Xcode
 build/
+build-release/
+dist/
 DerivedData/
 *.pbxuser
 !default.pbxuser

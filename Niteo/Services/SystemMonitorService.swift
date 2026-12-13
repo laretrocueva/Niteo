@@ -3,16 +3,41 @@ import Foundation
 
 actor SystemMonitorService {
     private var previousCPUTicks: (user: UInt64, system: UInt64, idle: UInt64, nice: UInt64)?
+    private var previousNetworkSample: (timestamp: Date, bytesIn: UInt64, bytesOut: UInt64)?
+    private var cachedBattery: BatteryMetrics = .desktop
+    private var lastBatteryPoll: Date = .distantPast
+    private var cachedTopCPU: [ProcessSample] = []
+    private var cachedTopMemory: [ProcessSample] = []
+    private var lastProcessPoll: Date = .distantPast
 
-    func captureSnapshot() -> SystemSnapshot {
+    func captureSnapshot(includeProcesses: Bool = true) -> SystemSnapshot {
+        let now = Date()
         let cpu = readCPUMetrics()
         let memory = readMemoryMetrics()
         let disk = readDiskMetrics()
+        let network = readNetworkMetrics(at: now)
+
+        if now.timeIntervalSince(lastBatteryPoll) >= 20 {
+            cachedBattery = readBatteryMetrics()
+            lastBatteryPoll = now
+        }
+
+        if includeProcesses && now.timeIntervalSince(lastProcessPoll) >= 4 {
+            let (topCPU, topMem) = readTopProcesses()
+            cachedTopCPU = topCPU
+            cachedTopMemory = topMem
+            lastProcessPoll = now
+        }
+
         return SystemSnapshot(
-            timestamp: Date(),
+            timestamp: now,
             cpu: cpu,
             memory: memory,
             disk: disk,
+            network: network,
+            battery: cachedBattery,
+            topCPUProcesses: cachedTopCPU,
+            topMemoryProcesses: cachedTopMemory,
             uptimeSeconds: ProcessInfo.processInfo.systemUptime,
             macOSVersion: ProcessInfo.processInfo.operatingSystemVersionString,
             architecture: SystemSnapshot.currentArchitecture()
@@ -159,5 +184,130 @@ actor SystemMonitorService {
             totalBytes: total,
             availableBytes: available
         )
+    }
+
+    private func readNetworkMetrics(at now: Date) -> NetworkMetrics {
+        var ifaddrPtr: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&ifaddrPtr) == 0, let firstAddr = ifaddrPtr else {
+            return .zero
+        }
+        defer { freeifaddrs(ifaddrPtr) }
+
+        var totalIn: UInt64 = 0
+        var totalOut: UInt64 = 0
+
+        var cursor: UnsafeMutablePointer<ifaddrs>? = firstAddr
+        while let current = cursor {
+            defer { cursor = current.pointee.ifa_next }
+            guard let addr = current.pointee.ifa_addr, addr.pointee.sa_family == UInt8(AF_LINK) else {
+                continue
+            }
+            let name = String(cString: current.pointee.ifa_name)
+            if name.hasPrefix("lo") { continue }
+            guard let dataPtr = current.pointee.ifa_data else { continue }
+            let ifData = dataPtr.assumingMemoryBound(to: if_data.self).pointee
+            totalIn &+= UInt64(ifData.ifi_ibytes)
+            totalOut &+= UInt64(ifData.ifi_obytes)
+        }
+
+        defer { previousNetworkSample = (now, totalIn, totalOut) }
+
+        guard let prev = previousNetworkSample else {
+            return .zero
+        }
+        let dt = now.timeIntervalSince(prev.timestamp)
+        guard dt > 0.1 else { return .zero }
+
+        let dIn = totalIn >= prev.bytesIn ? totalIn - prev.bytesIn : 0
+        let dOut = totalOut >= prev.bytesOut ? totalOut - prev.bytesOut : 0
+
+        return NetworkMetrics(
+            bytesInPerSec: Double(dIn) / dt,
+            bytesOutPerSec: Double(dOut) / dt
+        )
+    }
+
+    private func readBatteryMetrics() -> BatteryMetrics {
+        let out = CommandRunner.run("/usr/sbin/ioreg", arguments: ["-rn", "AppleSmartBattery", "-d1"])
+        let text = out.stdout
+        guard out.exitCode == 0, text.contains("AppleSmartBattery") else {
+            return .desktop
+        }
+
+        func extractInt(_ key: String) -> Int? {
+            for line in text.components(separatedBy: .newlines) {
+                if line.contains("\"\(key)\" = ") {
+                    let parts = line.components(separatedBy: "=")
+                    if let last = parts.last {
+                        let digits = last.trimmingCharacters(in: .whitespacesAndNewlines)
+                        if let val = Int(digits) { return val }
+                    }
+                }
+            }
+            return nil
+        }
+
+        func extractBool(_ key: String) -> Bool {
+            for line in text.components(separatedBy: .newlines) {
+                if line.contains("\"\(key)\" = ") {
+                    return line.contains("Yes")
+                }
+            }
+            return false
+        }
+
+        let currentCap = extractInt("CurrentCapacity") ?? 100
+        let maxCap = extractInt("AppleRawMaxCapacity") ?? extractInt("MaxCapacity")
+        let designCap = extractInt("DesignCapacity")
+        let cycles = extractInt("CycleCount") ?? 0
+        let tempRaw = extractInt("Temperature")
+        let tempC = tempRaw.map { Double($0) / 100.0 }
+
+        var healthPct: Int?
+        if let maxCap, let designCap, designCap > 0 {
+            healthPct = min(100, Int((Double(maxCap) / Double(designCap) * 100).rounded()))
+        }
+
+        return BatteryMetrics(
+            hasBattery: true,
+            currentPercent: min(100, max(0, currentCap)),
+            isCharging: extractBool("IsCharging"),
+            isPluggedIn: extractBool("ExternalConnected"),
+            cycleCount: cycles,
+            healthPercent: healthPct,
+            temperatureCelsius: tempC
+        )
+    }
+
+    private func readTopProcesses() -> ([ProcessSample], [ProcessSample]) {
+        let out = CommandRunner.run("/bin/ps", arguments: ["-axo", "pid=,pcpu=,rss=,comm="])
+        guard out.exitCode == 0 else { return ([], []) }
+
+        var samples: [ProcessSample] = []
+        for line in out.stdout.components(separatedBy: .newlines) {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            guard !trimmed.isEmpty else { continue }
+            let parts = trimmed.split(maxSplits: 3, omittingEmptySubsequences: true, whereSeparator: \.isWhitespace)
+            guard parts.count == 4,
+                  let pid = Int32(parts[0]),
+                  let cpu = Double(parts[1].replacingOccurrences(of: ",", with: ".")),
+                  let rssKB = Int64(parts[2]) else {
+                continue
+            }
+            let rawPath = String(parts[3])
+            let name = URL(fileURLWithPath: rawPath).lastPathComponent
+            samples.append(
+                ProcessSample(
+                    id: pid,
+                    name: name,
+                    cpuPercent: cpu,
+                    memoryBytes: rssKB * 1024
+                )
+            )
+        }
+
+        let topCPU = Array(samples.sorted { $0.cpuPercent > $1.cpuPercent }.prefix(6))
+        let topMem = Array(samples.sorted { $0.memoryBytes > $1.memoryBytes }.prefix(6))
+        return (topCPU, topMem)
     }
 }

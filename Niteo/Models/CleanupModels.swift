@@ -5,6 +5,7 @@ enum CleanupCategoryKind: String, CaseIterable, Identifiable, Sendable {
     case userLogs
     case xcodeDerivedData
     case homebrewCache
+    case developerCaches
     case trash
 
     var id: String { rawValue }
@@ -15,6 +16,7 @@ enum CleanupCategoryKind: String, CaseIterable, Identifiable, Sendable {
         case .userLogs: "Registros (Logs)"
         case .xcodeDerivedData: "Caché de Xcode"
         case .homebrewCache: "Caché de Homebrew"
+        case .developerCaches: "Cachés de desarrollo"
         case .trash: "Papelera"
         }
     }
@@ -25,6 +27,7 @@ enum CleanupCategoryKind: String, CaseIterable, Identifiable, Sendable {
         case .userLogs: "Registros antiguos de diagnóstico y actividad de aplicaciones."
         case .xcodeDerivedData: "Compilaciones intermedias e índices en DerivedData de Xcode."
         case .homebrewCache: "Paquetes descargados previamente por Homebrew."
+        case .developerCaches: "Cachés de npm, pip, CocoaPods, uv y TypeScript si están presentes."
         case .trash: "Elementos que ya están esperando en la Papelera de macOS."
         }
     }
@@ -35,6 +38,7 @@ enum CleanupCategoryKind: String, CaseIterable, Identifiable, Sendable {
         case .userLogs: "doc.text.magnifyingglass"
         case .xcodeDerivedData: "hammer.circle"
         case .homebrewCache: "shippingbox"
+        case .developerCaches: "terminal"
         case .trash: "trash"
         }
     }
@@ -45,13 +49,14 @@ enum CleanupCategoryKind: String, CaseIterable, Identifiable, Sendable {
         case .userLogs: "~/Library/Logs"
         case .xcodeDerivedData: "~/Library/Developer/Xcode/DerivedData"
         case .homebrewCache: "~/Library/Caches/Homebrew"
+        case .developerCaches: "~/.npm, pip, CocoaPods, uv"
         case .trash: "~/.Trash"
         }
     }
 
     var defaultSelected: Bool {
         switch self {
-        case .userCaches, .userLogs, .xcodeDerivedData, .homebrewCache: true
+        case .userCaches, .userLogs, .xcodeDerivedData, .homebrewCache, .developerCaches: true
         case .trash: false
         }
     }
@@ -157,5 +162,10 @@ enum ByteFormatting {
     static func format(_ bytes: UInt64) -> String {
         let clamped = bytes > UInt64(Int64.max) ? Int64.max : Int64(bytes)
         return format(clamped)
+    }
+
+    static func formatSpeed(_ bytesPerSecond: Double) -> String {
+        let clamped = Int64(max(0, bytesPerSecond))
+        return "\(format(clamped))/s"
     }
 }

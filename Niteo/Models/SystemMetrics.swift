@@ -58,11 +58,49 @@ struct DiskMetrics: Sendable, Equatable {
     static let zero = DiskMetrics(volumeName: "Macintosh HD", totalBytes: 0, availableBytes: 0)
 }
 
+struct NetworkMetrics: Sendable, Equatable {
+    let bytesInPerSec: Double
+    let bytesOutPerSec: Double
+
+    static let zero = NetworkMetrics(bytesInPerSec: 0, bytesOutPerSec: 0)
+}
+
+struct BatteryMetrics: Sendable, Equatable {
+    let hasBattery: Bool
+    let currentPercent: Int
+    let isCharging: Bool
+    let isPluggedIn: Bool
+    let cycleCount: Int
+    let healthPercent: Int?
+    let temperatureCelsius: Double?
+
+    static let desktop = BatteryMetrics(
+        hasBattery: false,
+        currentPercent: 100,
+        isCharging: false,
+        isPluggedIn: true,
+        cycleCount: 0,
+        healthPercent: nil,
+        temperatureCelsius: nil
+    )
+}
+
+struct ProcessSample: Identifiable, Sendable, Equatable {
+    let id: Int32
+    let name: String
+    let cpuPercent: Double
+    let memoryBytes: Int64
+}
+
 struct SystemSnapshot: Sendable, Equatable {
     let timestamp: Date
     let cpu: CPUMetrics
     let memory: MemoryMetrics
     let disk: DiskMetrics
+    let network: NetworkMetrics
+    let battery: BatteryMetrics
+    let topCPUProcesses: [ProcessSample]
+    let topMemoryProcesses: [ProcessSample]
     let uptimeSeconds: TimeInterval
     let macOSVersion: String
     let architecture: String
@@ -86,6 +124,10 @@ struct SystemSnapshot: Sendable, Equatable {
         cpu: .zero,
         memory: .zero,
         disk: .zero,
+        network: .zero,
+        battery: .desktop,
+        topCPUProcesses: [],
+        topMemoryProcesses: [],
         uptimeSeconds: ProcessInfo.processInfo.systemUptime,
         macOSVersion: ProcessInfo.processInfo.operatingSystemVersionString,
         architecture: currentArchitecture()

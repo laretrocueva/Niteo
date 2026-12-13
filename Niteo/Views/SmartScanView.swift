@@ -6,33 +6,34 @@ struct SmartScanView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 26) {
+            VStack(spacing: 24) {
                 heroSection
-                    .padding(.top, 28)
+                    .padding(.top, 24)
 
                 if let report = appState.lastCleanReport {
                     cleanReportBanner(report)
                 }
 
                 if appState.hasCompletedScan {
+                    unifiedPillarsRow
                     scanSummaryCards
                 } else {
-                    featureHighlights
+                    quickLaunchGrid
                 }
             }
-            .padding(.horizontal, 32)
-            .padding(.bottom, 32)
+            .padding(.horizontal, 30)
+            .padding(.bottom, 30)
         }
     }
 
     private var heroSection: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 16) {
             ZStack {
                 Circle()
                     .fill(
                         RadialGradient(
                             colors: [
-                                Color.accentColor.opacity(appState.isScanning ? 0.28 : 0.16),
+                                Color.accentColor.opacity(appState.isScanning ? 0.30 : 0.16),
                                 Color.clear
                             ],
                             center: .center,
@@ -40,11 +41,11 @@ struct SmartScanView: View {
                             endRadius: 96
                         )
                     )
-                    .frame(width: 192, height: 192)
+                    .frame(width: 188, height: 188)
                     .scaleEffect(appState.isScanning && pulse ? 1.08 : 0.96)
                     .animation(
                         appState.isScanning
-                            ? .easeInOut(duration: 1.1).repeatForever(autoreverses: true)
+                            ? .easeInOut(duration: 1.0).repeatForever(autoreverses: true)
                             : .default,
                         value: pulse
                     )
@@ -58,11 +59,8 @@ struct SmartScanView: View {
                         ),
                         lineWidth: 3.5
                     )
-                    .frame(width: 132, height: 132)
-                    .background(
-                        Circle()
-                            .fill(.ultraThinMaterial)
-                    )
+                    .frame(width: 130, height: 130)
+                    .background(Circle().fill(.ultraThinMaterial))
 
                 VStack(spacing: 4) {
                     if appState.isScanning || appState.isCleaning {
@@ -70,14 +68,14 @@ struct SmartScanView: View {
                             .controlSize(.regular)
                     } else if appState.hasCompletedScan {
                         Text(ByteFormatting.format(appState.totalSelectedBytes))
-                            .font(.system(size: 22, weight: .bold, design: .rounded))
+                            .font(.system(size: 21, weight: .bold, design: .rounded))
                             .monospacedDigit()
                         Text("recuperables")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else {
                         Image(systemName: "sparkles")
-                            .font(.system(size: 40, weight: .light))
+                            .font(.system(size: 38, weight: .light))
                             .foregroundStyle(
                                 LinearGradient(
                                     colors: [Color(red: 0.05, green: 0.78, blue: 0.88), Color(red: 0.24, green: 0.42, blue: 0.96)],
@@ -99,7 +97,7 @@ struct SmartScanView: View {
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                    .frame(maxWidth: 520)
+                    .frame(maxWidth: 540)
             }
 
             HStack(spacing: 12) {
@@ -119,7 +117,7 @@ struct SmartScanView: View {
                     Button {
                         appState.selectedSection = .cleanup
                     } label: {
-                        Label("Revisar detalles", systemImage: "list.bullet.rectangle")
+                        Label("Ver archivos", systemImage: "list.bullet.rectangle")
                             .padding(.horizontal, 8)
                             .padding(.vertical, 6)
                     }
@@ -134,15 +132,15 @@ struct SmartScanView: View {
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.large)
-                    .help("Volver a escanear")
+                    .help("Volver a analizar")
                     .disabled(appState.isScanning || appState.isCleaning)
                 } else {
                     Button {
                         Task { await appState.runSmartScan() }
                     } label: {
                         Label(
-                            appState.isScanning ? "Escaneando..." : "Analizar mi Mac",
-                            systemImage: "magnifyingglass"
+                            appState.isScanning ? "Analizando..." : "Escaneo Inteligente",
+                            systemImage: "sparkles"
                         )
                         .font(.headline)
                         .padding(.horizontal, 20)
@@ -156,33 +154,57 @@ struct SmartScanView: View {
         }
     }
 
-    private var heroTitle: String {
-        if appState.isCleaning {
-            return "Limpiando de forma segura..."
-        }
-        if appState.isScanning {
-            return "Analizando tu Mac..."
-        }
-        if appState.hasCompletedScan {
-            if appState.totalScannedBytes == 0 {
-                return "Tu Mac está impecable"
+    private var unifiedPillarsRow: some View {
+        HStack(spacing: 14) {
+            PillarSummaryCard(
+                title: "Limpieza",
+                value: ByteFormatting.format(appState.totalScannedBytes),
+                subtitle: "\(appState.totalItemCount) elementos detectados",
+                icon: "trash.circle",
+                tint: .cyan
+            ) {
+                appState.selectedSection = .cleanup
             }
-            return "Análisis completado"
+
+            PillarSummaryCard(
+                title: "Seguridad",
+                value: appState.securityAudit.map { "\($0.scorePercent)%" } ?? "—",
+                subtitle: appState.securityAudit.map { "\($0.launchItems.count) ítems de inicio" } ?? "Sin auditar",
+                icon: "checkmark.shield",
+                tint: (appState.securityAudit?.scorePercent ?? 100) >= 80 ? .green : .orange
+            ) {
+                appState.selectedSection = .security
+            }
+
+            PillarSummaryCard(
+                title: "Rendimiento",
+                value: "\(Int(appState.systemSnapshot.cpu.usagePercent.rounded()))% CPU",
+                subtitle: "\(ByteFormatting.format(appState.systemSnapshot.disk.availableBytes)) libres en disco",
+                icon: "gauge.with.dots.needle.67percent",
+                tint: .indigo
+            ) {
+                appState.selectedSection = .monitor
+            }
         }
-        return "Mantén tu Mac limpio y ágil"
+    }
+
+    private var heroTitle: String {
+        if appState.isCleaning { return "Limpiando de forma segura..." }
+        if appState.isScanning { return "Analizando tu Mac..." }
+        if appState.hasCompletedScan {
+            return appState.totalScannedBytes == 0 ? "Tu Mac está impecable" : "Diagnóstico completado"
+        }
+        return "Cuida tu Mac en un solo clic"
     }
 
     private var heroSubtitle: String {
         if appState.isScanning, let current = appState.scanningCategory {
-            return "Revisando \(current.title) (\(current.displayPath))..."
+            return "Revisando \(current.title) y postura de seguridad de macOS..."
         }
         if appState.hasCompletedScan {
-            if appState.totalScannedBytes == 0 {
-                return "No se han encontrado archivos innecesarios en las rutas revisadas."
-            }
-            return "Hemos encontrado \(appState.totalItemCount) elementos (\(ByteFormatting.format(appState.totalScannedBytes))). Por seguridad, las cachés y registros se envían a la Papelera."
+            return "Hemos analizado tus cachés, herramientas de desarrollo y seguridad de macOS. Todo se mueve de forma segura a la Papelera por defecto."
         }
-        return "Niteo inspecciona tus cachés de usuario, registros y cachés de desarrollo mostrando cada archivo antes de tocar nada."
+        return "Escaneo rápido de cachés, desarrollo, seguridad de macOS (FileVault, Gatekeeper, SIP, Firewall) y telemetría en vivo."
     }
 
     private func cleanReportBanner(_ report: CleanReport) -> some View {
@@ -199,19 +221,14 @@ struct SmartScanView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Button("Cerrar") {
-                appState.lastCleanReport = nil
-            }
-            .buttonStyle(.borderless)
+            Button("Cerrar") { appState.lastCleanReport = nil }
+                .buttonStyle(.borderless)
         }
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(Color.green.opacity(0.10))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Color.green.opacity(0.25), lineWidth: 1)
-                )
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.green.opacity(0.25), lineWidth: 1))
         )
     }
 
@@ -228,15 +245,9 @@ struct SmartScanView: View {
                                 .font(.title3)
                                 .foregroundStyle(Color.accentColor)
                             Spacer()
-                            if result.accessDenied {
-                                Text("Requiere permiso")
-                                    .font(.caption2.weight(.medium))
-                                    .foregroundStyle(.orange)
-                            } else {
-                                Text(ByteFormatting.format(result.totalBytes))
-                                    .font(.headline.monospacedDigit())
-                                    .foregroundStyle(.primary)
-                            }
+                            Text(result.accessDenied ? "Requiere permiso" : ByteFormatting.format(result.totalBytes))
+                                .font(.headline.monospacedDigit())
+                                .foregroundStyle(result.accessDenied ? .orange : .primary)
                         }
 
                         Text(result.kind.title)
@@ -252,10 +263,7 @@ struct SmartScanView: View {
                     .background(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .fill(Color(nsColor: .controlBackgroundColor))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
-                            )
+                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
                     )
                 }
                 .buttonStyle(.plain)
@@ -263,53 +271,78 @@ struct SmartScanView: View {
         }
     }
 
-    private var featureHighlights: some View {
-        HStack(spacing: 14) {
-            HighlightCard(
-                icon: "shield.checkered",
-                title: "100% transparente",
-                text: "Siempre ves cada carpeta, su tamaño real y puedes abrirla en Finder antes de limpiar."
-            )
-            HighlightCard(
-                icon: "hammer.circle",
-                title: "Listo para desarrolladores",
-                text: "Detecta gigabytes ocultos en DerivedData de Xcode y cachés de Homebrew."
-            )
-            HighlightCard(
-                icon: "gauge.with.dots.needle.67percent",
-                title: "Monitor en tiempo real",
-                text: "CPU, RAM y disco visibles en la barra de menú sin demonios ocultos."
-            )
+    private var quickLaunchGrid: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 14)], spacing: 14) {
+            ForEach([NavigationSection.cleanup, .uninstaller, .spaceLens, .security, .maintenance, .monitor]) { section in
+                Button {
+                    appState.selectedSection = section
+                } label: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Image(systemName: section.systemImage)
+                            .font(.title2)
+                            .foregroundStyle(Color.accentColor)
+                        Text(section.title)
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        Text(section.subtitle)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(Color(nsColor: .controlBackgroundColor))
+                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
+                    )
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 }
 
-private struct HighlightCard: View {
-    let icon: String
+private struct PillarSummaryCard: View {
     let title: String
-    let text: String
+    let value: String
+    let subtitle: String
+    let icon: String
+    let tint: Color
+    let action: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Image(systemName: icon)
-                .font(.title2)
-                .foregroundStyle(Color.accentColor)
-            Text(title)
-                .font(.headline)
-            Text(text)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+        Button(action: action) {
+            HStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(tint.opacity(0.14))
+                        .frame(width: 40, height: 40)
+                    Image(systemName: icon)
+                        .font(.title3)
+                        .foregroundStyle(tint)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text(value)
+                        .font(.headline.monospacedDigit())
+                        .foregroundStyle(.primary)
+                    Text(subtitle)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer()
+            }
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Color(nsColor: .controlBackgroundColor))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
+            )
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color(nsColor: .controlBackgroundColor))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
-                )
-        )
+        .buttonStyle(.plain)
     }
 }

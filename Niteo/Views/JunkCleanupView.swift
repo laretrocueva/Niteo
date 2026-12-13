@@ -2,6 +2,7 @@ import SwiftUI
 
 struct JunkCleanupView: View {
     @Environment(AppState.self) private var appState
+    @State private var searchText = ""
 
     var body: some View {
         @Bindable var state = appState
@@ -64,6 +65,7 @@ struct JunkCleanupView: View {
             .contentShape(Rectangle())
             .onTapGesture {
                 appState.selectedCleanupCategory = result.kind
+                searchText = ""
             }
             .listRowSeparator(.hidden)
         }
@@ -72,9 +74,12 @@ struct JunkCleanupView: View {
 
     private var itemsDetailPane: some View {
         let current = appState.result(for: appState.selectedCleanupCategory)
+        let visibleItems = searchText.isEmpty
+            ? current.items
+            : current.items.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
 
         return VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Image(systemName: current.kind.systemImage)
                         .font(.title2)
@@ -89,11 +94,19 @@ struct JunkCleanupView: View {
                 Text(current.kind.description)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                Text(current.kind.displayPath)
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.tertiary)
+                HStack {
+                    Text(current.kind.displayPath)
+                        .font(.caption.monospaced())
+                        .foregroundStyle(.tertiary)
+                    Spacer()
+                    if !current.items.isEmpty {
+                        TextField("Filtrar por nombre...", text: $searchText)
+                            .textFieldStyle(.roundedBorder)
+                            .frame(width: 210)
+                    }
+                }
             }
-            .padding(18)
+            .padding(16)
 
             Divider()
 
@@ -123,20 +136,20 @@ struct JunkCleanupView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding()
-            } else if current.items.isEmpty {
+            } else if visibleItems.isEmpty {
                 VStack(spacing: 10) {
                     Image(systemName: "checkmark.seal")
                         .font(.system(size: 36))
                         .foregroundStyle(.green)
-                    Text("Nada pendiente en \(current.kind.title)")
+                    Text(searchText.isEmpty ? "Nada pendiente en \(current.kind.title)" : "Sin resultados para «\(searchText)»")
                         .font(.headline)
-                    Text("Esta categoría está completamente limpia.")
+                    Text(searchText.isEmpty ? "Esta categoría está completamente limpia." : "Prueba con otro término de búsqueda.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List(current.items) { item in
+                List(visibleItems) { item in
                     HStack(spacing: 10) {
                         Button {
                             appState.toggleItem(item.id, in: current.kind)

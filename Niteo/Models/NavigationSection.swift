@@ -3,10 +3,11 @@ import Foundation
 enum NavigationSection: String, CaseIterable, Identifiable, Hashable {
     case smartScan
     case cleanup
-    case monitor
     case uninstaller
     case spaceLens
     case security
+    case maintenance
+    case monitor
 
     var id: String { rawValue }
 
@@ -14,21 +15,23 @@ enum NavigationSection: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .smartScan: "Escaneo Inteligente"
         case .cleanup: "Limpieza del Sistema"
-        case .monitor: "Monitor de Rendimiento"
         case .uninstaller: "Desinstalador"
-        case .spaceLens: "Archivos Grandes"
+        case .spaceLens: "Espacio y Duplicados"
         case .security: "Auditoría de Seguridad"
+        case .maintenance: "Mantenimiento"
+        case .monitor: "Monitor de Rendimiento"
         }
     }
 
     var subtitle: String {
         switch self {
-        case .smartScan: "Revisa y libera espacio de forma segura"
-        case .cleanup: "Cachés, registros y restos de desarrollo"
-        case .monitor: "CPU, memoria RAM y disco en tiempo real"
-        case .uninstaller: "Elimina apps junto a sus archivos residuales"
-        case .spaceLens: "Encuentra los archivos más pesados y antiguos"
-        case .security: "FileVault, Firewall, Gatekeeper y firmas de apps"
+        case .smartScan: "Diagnóstico global de limpieza, seguridad y rendimiento"
+        case .cleanup: "Cachés de usuario, logs, Xcode, Homebrew y desarrollo"
+        case .uninstaller: "Desinstala apps junto a todos sus archivos residuales"
+        case .spaceLens: "Mapa de carpetas, archivos pesados y duplicados SHA-256"
+        case .security: "FileVault, Firewall, Gatekeeper, SIP, firmas y LaunchAgents"
+        case .maintenance: "Tareas seguras de mantenimiento y salud de batería"
+        case .monitor: "CPU, memoria RAM, red, disco y procesos en tiempo real"
         }
     }
 
@@ -36,22 +39,25 @@ enum NavigationSection: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .smartScan: "sparkles"
         case .cleanup: "trash.circle"
-        case .monitor: "gauge.with.dots.needle.67percent"
         case .uninstaller: "xmark.app"
         case .spaceLens: "externaldrive.badge.questionmark"
         case .security: "checkmark.shield"
+        case .maintenance: "wrench.and.screwdriver"
+        case .monitor: "gauge.with.dots.needle.67percent"
         }
     }
 
-    var phaseBadge: String? {
+    enum Group: String, CaseIterable {
+        case main = "Principal"
+        case cleaning = "Espacio y Apps"
+        case system = "Sistema y Seguridad"
+    }
+
+    var group: Group {
         switch self {
-        case .smartScan, .cleanup, .monitor: nil
-        case .uninstaller, .spaceLens: "Fase 2"
-        case .security: "Fase 3"
+        case .smartScan: .main
+        case .cleanup, .uninstaller, .spaceLens: .cleaning
+        case .security, .maintenance, .monitor: .system
         }
-    }
-
-    var isAvailable: Bool {
-        phaseBadge == nil
     }
 }
