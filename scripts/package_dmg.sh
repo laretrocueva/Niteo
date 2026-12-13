@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 # Build, sign, and package Niteo.app into a distributable macOS DMG.
 # Usage:
@@ -21,22 +22,24 @@ echo "==> Generando proyecto Xcode con XcodeGen..."
 xcodegen generate --spec "$ROOT_DIR/project.yml" --project "$ROOT_DIR"
 
 echo "==> Compilando ${APP_NAME} (Release)..."
-SIGN_ARGS=()
 if [[ -n "${DEVELOPER_ID:-}" ]]; then
-  SIGN_ARGS=(
-    "CODE_SIGN_STYLE=Manual"
-    "CODE_SIGN_IDENTITY=$DEVELOPER_ID"
-    "OTHER_CODE_SIGN_FLAGS=--options=runtime"
-  )
+  xcodebuild \
+    -project "$ROOT_DIR/Niteo.xcodeproj" \
+    -scheme Niteo \
+    -configuration Release \
+    -derivedDataPath "$BUILD_DIR" \
+    CODE_SIGN_STYLE=Manual \
+    "CODE_SIGN_IDENTITY=$DEVELOPER_ID" \
+    "OTHER_CODE_SIGN_FLAGS=--options=runtime" \
+    build
+else
+  xcodebuild \
+    -project "$ROOT_DIR/Niteo.xcodeproj" \
+    -scheme Niteo \
+    -configuration Release \
+    -derivedDataPath "$BUILD_DIR" \
+    build
 fi
-
-xcodebuild \
-  -project "$ROOT_DIR/Niteo.xcodeproj" \
-  -scheme Niteo \
-  -configuration Release \
-  -derivedDataPath "$BUILD_DIR" \
-  "${SIGN_ARGS[@]}" \
-  build
 
 APP_PATH="$BUILD_DIR/Build/Products/Release/${APP_NAME}.app"
 if [[ ! -d "$APP_PATH" ]]; then
