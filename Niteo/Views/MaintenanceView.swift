@@ -30,6 +30,7 @@ struct MaintenanceView: View {
                     .font(.headline)
 
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 14)], spacing: 14) {
+                    ramPurgeMaintenanceCard
                     ForEach(MaintenanceTaskKind.allCases) { kind in
                         maintenanceTaskCard(kind)
                     }
@@ -171,6 +172,60 @@ struct MaintenanceView: View {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(Color(nsColor: .controlBackgroundColor))
                 .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
+        )
+    }
+
+    private var ramPurgeMaintenanceCard: some View {
+        let mem = appState.systemSnapshot.memory
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Image(systemName: "memorychip")
+                    .font(.title2)
+                    .foregroundStyle(.indigo)
+                Text("Liberar memoria RAM inactiva")
+                    .font(.headline)
+                Spacer()
+            }
+
+            Text("Ejecuta /usr/sbin/purge con autorización de macOS para vaciar memoria inactiva y caché de disco (\(ByteFormatting.format(mem.reclaimableBytes)) purgable ahora).")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if let result = appState.lastMemoryPurgeResult {
+                HStack(spacing: 6) {
+                    Image(systemName: result.succeeded ? "checkmark.circle.fill" : "info.circle.fill")
+                        .foregroundStyle(result.succeeded ? .green : .orange)
+                    Text(result.message)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 8).fill((result.succeeded ? Color.green : Color.orange).opacity(0.10)))
+            }
+
+            HStack {
+                Spacer()
+                Button {
+                    Task { await appState.purgeInactiveMemory() }
+                } label: {
+                    if appState.isPurgingMemory {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Text("Liberar RAM")
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.indigo)
+                .disabled(appState.isPurgingMemory)
+            }
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Color(nsColor: .controlBackgroundColor))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.indigo.opacity(0.20), lineWidth: 1))
         )
     }
 

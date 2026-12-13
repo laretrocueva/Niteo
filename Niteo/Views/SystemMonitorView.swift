@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct SystemMonitorView: View {
@@ -67,6 +68,8 @@ struct SystemMonitorView: View {
                         ]
                     )
                 }
+
+                memoryOptimizerCard(snapshot)
 
                 HStack(spacing: 16) {
                     SparklineCard(
@@ -145,6 +148,134 @@ struct SystemMonitorView: View {
                     mode: .memory
                 )
             }
+        }
+    }
+
+    private func memoryOptimizerCard(_ snapshot: SystemSnapshot) -> some View {
+        let mem = snapshot.memory
+        let pressureColor: Color = switch mem.pressureLevel {
+        case .normal: .green
+        case .elevated: .orange
+        case .high: .red
+        }
+
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 14) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color.indigo.opacity(0.14))
+                        .frame(width: 44, height: 44)
+                    Image(systemName: "bolt.circle.fill")
+                        .font(.title2)
+                        .foregroundStyle(.indigo)
+                }
+
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 8) {
+                        Text("Liberador de Memoria RAM")
+                            .font(.headline)
+                        Text("Presión: \(mem.pressureLevel.rawValue)")
+                            .font(.caption2.weight(.semibold))
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(pressureColor.opacity(0.15)))
+                            .foregroundStyle(pressureColor)
+                    }
+                    Text("Memoria inactiva / purgable disponible: \(ByteFormatting.format(mem.reclaimableBytes)) · Libre: \(ByteFormatting.format(mem.freeBytes))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer()
+
+                Button {
+                    Task { await appState.purgeInactiveMemory() }
+                } label: {
+                    if appState.isPurgingMemory {
+                        HStack(spacing: 6) {
+                            ProgressView().controlSize(.small)
+                            Text("Liberando...")
+                        }
+                    } else {
+                        Label("Liberar RAM", systemImage: "memorychip")
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.indigo)
+                .disabled(appState.isPurgingMemory)
+            }
+
+            if let purge = appState.lastMemoryPurgeResult {
+                HStack(spacing: 8) {
+                    Image(systemName: purge.succeeded ? "checkmark.circle.fill" : "info.circle.fill")
+                        .foregroundStyle(purge.succeeded ? .green : (purge.wasCancelled ? .secondary : .orange))
+                    Text(purge.message)
+                        .font(.caption)
+                    Spacer()
+                    Button("Cerrar") { appState.lastMemoryPurgeResult = nil }
+                        .buttonStyle(.borderless)
+                        .font(.caption)
+                }
+                .padding(10)
+                .background(
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill((purge.succeeded ? Color.green : Color.secondary).opacity(0.10))
+                )
+            }
+
+            if !appState.runningUserApps.isEmpty {
+                Divider()
+
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("Apps abiertas por consumo real de RAM")
+                            .font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Text("Incluye procesos auxiliares")
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                    }
+
+                    ForEach(appState.runningUserApps.prefix(6)) { app in
+                        HStack(spacing: 10) {
+                            if let url = app.bundleURL {
+                                Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+                                    .resizable()
+                                    .frame(width: 22, height: 22)
+                            } else {
+                                Image(systemName: "app")
+                                    .frame(width: 22, height: 22)
+                            }
+
+                            Text(app.name)
+                                .font(.subheadline)
+                                .lineLimit(1)
+
+                            Spacer()
+
+                            Text(ByteFormatting.format(app.memoryBytes))
+                                .font(.caption.bold().monospacedDigit())
+                                .foregroundStyle(.secondary)
+
+                            Button("Cerrar") {
+                                appState.quitUserApp(app)
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.mini)
+                            .help("Cerrar \(app.name) de forma segura")
+                        }
+                    }
+                }
+            }
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Color(nsColor: .controlBackgroundColor))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.indigo.opacity(0.22), lineWidth: 1))
+        )
+        .task {
+            await appState.refreshRunningApps()
         }
     }
 

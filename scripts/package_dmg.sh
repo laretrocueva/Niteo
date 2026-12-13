@@ -15,7 +15,7 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD_DIR="$ROOT_DIR/build-release"
 DIST_DIR="$ROOT_DIR/dist"
 APP_NAME="Niteo"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.1.0}"
 DMG_PATH="$DIST_DIR/${APP_NAME}-${VERSION}-macOS.dmg"
 
 echo "==> Generando proyecto Xcode con XcodeGen..."

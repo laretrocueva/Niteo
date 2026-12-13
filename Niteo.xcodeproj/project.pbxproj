@@ -10,6 +10,7 @@
 		0884FAF114B5EBCE97F30E61 /* SecurityModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA4D5038A2076F8980425DC7 /* SecurityModels.swift */; };
 		0A23152FC3BF8B7E980AD9FD /* SpaceLensView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD97CD6546E7B5C06651D62C /* SpaceLensView.swift */; };
 		127FFC50CC3F4DDD8EE12667 /* SpaceLensModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A16044D7967079CBDF27472E /* SpaceLensModels.swift */; };
+		37542C86F6ED2C74DE16D71B /* MemoryOptimizerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDBDE5DA8C933CFD96AE413C /* MemoryOptimizerService.swift */; };
 		3D115A600A6D5C4AA3FD058A /* CleanupModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E611408F6893CEA67C5C9E4B /* CleanupModels.swift */; };
 		3E10803AF9BF4C458AFE2453 /* AppUninstallerModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21C8DA867D52C66349ADBD5B /* AppUninstallerModels.swift */; };
 		47CF79E4E94C15120B5E4600 /* SystemMonitorService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48DDF10D7D5AC94B2D495EE7 /* SystemMonitorService.swift */; };
@@ -71,6 +72,7 @@
 		A16044D7967079CBDF27472E /* SpaceLensModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceLensModels.swift; sourceTree = "<group>"; };
 		A2332340BDF71E951114A746 /* NiteoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NiteoTests.swift; sourceTree = "<group>"; };
 		B4F74FEC0FBC47C18E3ACFCB /* MenuBarMonitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarMonitorView.swift; sourceTree = "<group>"; };
+		BDBDE5DA8C933CFD96AE413C /* MemoryOptimizerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryOptimizerService.swift; sourceTree = "<group>"; };
 		BE09D05D154097948FDC0475 /* NiteoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NiteoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CAF990F8168A91F545E32E61 /* SmartScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartScanView.swift; sourceTree = "<group>"; };
 		D1F3ECF7F90EF222DD6A2561 /* SecurityAuditService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityAuditService.swift; sourceTree = "<group>"; };
@@ -136,6 +138,7 @@
 				FBB144A1253AE3F8EFF09D3D /* DuplicateFinderService.swift */,
 				46E93A3348384010ABA06E10 /* JunkScannerService.swift */,
 				1C4E8B98BCF69FA29AA9C9B9 /* MaintenanceService.swift */,
+				BDBDE5DA8C933CFD96AE413C /* MemoryOptimizerService.swift */,
 				7418F059334C8B6A7B2F7952 /* SafeCleanerService.swift */,
 				D1F3ECF7F90EF222DD6A2561 /* SecurityAuditService.swift */,
 				57B82D3BE9140DAF894BA4D5 /* SpaceLensService.swift */,
@@ -286,6 +289,7 @@
 				A050885AA0E16BC5F1EC14F5 /* JunkScannerService.swift in Sources */,
 				E8611858733BA3715B3D94CE /* MaintenanceService.swift in Sources */,
 				4E71058CB7523C705CEE15EB /* MaintenanceView.swift in Sources */,
+				37542C86F6ED2C74DE16D71B /* MemoryOptimizerService.swift in Sources */,
 				FEBB8524A0B14D594AA997F4 /* MenuBarMonitorView.swift in Sources */,
 				C44451AE33D32F2ECABD02EE /* NavigationSection.swift in Sources */,
 				5C411E2F58CCE685DA71E81D /* NiteoApp.swift in Sources */,
@@ -378,7 +382,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -399,7 +403,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -462,7 +466,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -477,7 +481,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

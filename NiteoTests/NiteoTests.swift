@@ -223,4 +223,52 @@ final class NiteoTests: XCTestCase {
         XCTAssertEqual(metrics.condition, .optimal)
         XCTAssertEqual(metrics.formattedTimeRemaining, "4h 29m")
     }
+
+    func testMemoryMetricsPressureAndReclaimableEstimate() {
+        let lowPressure = MemoryMetrics(
+            usedBytes: 8_000_000_000,
+            totalBytes: 16_000_000_000,
+            activeBytes: 4_000_000_000,
+            wiredBytes: 2_000_000_000,
+            compressedBytes: 2_000_000_000,
+            inactiveBytes: 3_000_000_000,
+            purgeableBytes: 500_000_000
+        )
+        XCTAssertEqual(lowPressure.pressureLevel, .normal)
+        XCTAssertEqual(lowPressure.reclaimableBytes, 3_500_000_000)
+
+        let highPressure = MemoryMetrics(
+            usedBytes: 14_500_000_000,
+            totalBytes: 16_000_000_000,
+            activeBytes: 7_000_000_000,
+            wiredBytes: 3_500_000_000,
+            compressedBytes: 4_000_000_000,
+            inactiveBytes: 800_000_000,
+            purgeableBytes: 200_000_000
+        )
+        XCTAssertEqual(highPressure.pressureLevel, .high)
+    }
+
+    func testMemoryOptimizerAggregatesHelperProcessMemory() {
+        let psSample = """
+         101 200000 /Applications/Browser.app/Contents/MacOS/Browser
+         102 500000 /Applications/Browser.app/Contents/Frameworks/Helper.app/Contents/MacOS/Helper
+         205 150000 /Applications/NotesApp.app/Contents/MacOS/NotesApp
+        """
+        let parsed = MemoryOptimizerService.parseProcessMemoryLines(psSample)
+        XCTAssertEqual(parsed.count, 3)
+
+        let apps = MemoryOptimizerService.aggregateAppMemory(
+            guiApps: [
+                (pid: 101, name: "Browser", bundleID: "com.example.browser", bundleURL: URL(fileURLWithPath: "/Applications/Browser.app")),
+                (pid: 205, name: "NotesApp", bundleID: "com.example.notes", bundleURL: URL(fileURLWithPath: "/Applications/NotesApp.app"))
+            ],
+            processes: parsed
+        )
+
+        XCTAssertEqual(apps.count, 2)
+        XCTAssertEqual(apps.first?.name, "Browser")
+        XCTAssertEqual(apps.first?.memoryBytes, (200_000 + 500_000) * 1024)
+        XCTAssertEqual(apps.last?.memoryBytes, 150_000 * 1024)
+    }
 }

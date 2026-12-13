@@ -56,10 +56,13 @@ final class AppState {
     var runningMaintenanceTask: MaintenanceTaskKind?
     var maintenanceResults: [MaintenanceTaskKind: MaintenanceTaskResult] = [:]
 
-    // MARK: - Live System Monitor
+    // MARK: - Live System Monitor & Memory Optimizer
     var systemSnapshot: SystemSnapshot = .initial
     var cpuHistory: [Double] = []
     var memoryHistory: [Double] = []
+    var runningUserApps: [RunningUserApp] = []
+    var isPurgingMemory: Bool = false
+    var lastMemoryPurgeResult: MemoryPurgeResult?
 
     // MARK: - Services
     private let scanner: JunkScannerService
@@ -69,6 +72,7 @@ final class AppState {
     private let duplicateFinder: DuplicateFinderService
     private let securityService: SecurityAuditService
     private let maintenanceService: MaintenanceService
+    private let memoryOptimizer: MemoryOptimizerService
     private let monitor: SystemMonitorService
     private var monitorTask: Task<Void, Never>?
 
@@ -80,6 +84,7 @@ final class AppState {
         duplicateFinder: DuplicateFinderService = DuplicateFinderService(),
         securityService: SecurityAuditService = SecurityAuditService(),
         maintenanceService: MaintenanceService = MaintenanceService(),
+        memoryOptimizer: MemoryOptimizerService = MemoryOptimizerService(),
         monitor: SystemMonitorService = SystemMonitorService()
     ) {
         self.scanner = scanner
@@ -89,6 +94,7 @@ final class AppState {
         self.duplicateFinder = duplicateFinder
         self.securityService = securityService
         self.maintenanceService = maintenanceService
+        self.memoryOptimizer = memoryOptimizer
         self.monitor = monitor
         startMonitoring()
     }
@@ -156,8 +162,36 @@ final class AppState {
                 if self.memoryHistory.count > 36 {
                     self.memoryHistory.removeFirst()
                 }
+                if includeProcesses {
+                    self.runningUserApps = await self.memoryOptimizer.listRunningAppsByMemory()
+                }
                 try? await Task.sleep(for: .seconds(2))
             }
+        }
+    }
+
+    func purgeInactiveMemory() async {
+        guard !isPurgingMemory else { return }
+        isPurgingMemory = true
+        let result = await memoryOptimizer.purgeInactiveMemory(using: monitor)
+        lastMemoryPurgeResult = result
+        systemSnapshot = await monitor.captureSnapshot(includeProcesses: selectedSection == .monitor)
+        if selectedSection == .monitor {
+            runningUserApps = await memoryOptimizer.listRunningAppsByMemory()
+        }
+        isPurgingMemory = false
+    }
+
+    func refreshRunningApps() async {
+        runningUserApps = await memoryOptimizer.listRunningAppsByMemory()
+    }
+
+    func quitUserApp(_ app: RunningUserApp) {
+        NSRunningApplication(processIdentifier: app.id)?.terminate()
+        Task {
+            try? await Task.sleep(for: .milliseconds(750))
+            self.runningUserApps = await self.memoryOptimizer.listRunningAppsByMemory()
+            self.systemSnapshot = await self.monitor.captureSnapshot(includeProcesses: true)
         }
     }
 

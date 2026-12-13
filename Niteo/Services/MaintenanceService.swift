@@ -93,7 +93,7 @@ actor MaintenanceService {
         dateFormatter.timeStyle = .short
 
         var lines: [String] = [
-            "# Informe de Salud de macOS — Niteo v1.0.0",
+            "# Informe de Salud de macOS — Niteo v1.1.0",
             "",
             "- **Fecha:** \(dateFormatter.string(from: Date()))",
             "- **Sistema:** \(snapshot.macOSVersion)",

@@ -16,15 +16,27 @@ struct CPUMetrics: Sendable, Equatable {
     )
 }
 
+enum MemoryPressureLevel: String, Sendable, Equatable {
+    case normal = "Normal"
+    case elevated = "Moderada"
+    case high = "Alta"
+}
+
 struct MemoryMetrics: Sendable, Equatable {
     let usedBytes: UInt64
     let totalBytes: UInt64
     let activeBytes: UInt64
     let wiredBytes: UInt64
     let compressedBytes: UInt64
+    let inactiveBytes: UInt64
+    let purgeableBytes: UInt64
 
     var freeBytes: UInt64 {
         totalBytes > usedBytes ? totalBytes - usedBytes : 0
+    }
+
+    var reclaimableBytes: UInt64 {
+        inactiveBytes &+ purgeableBytes
     }
 
     var usagePercent: Double {
@@ -32,13 +44,57 @@ struct MemoryMetrics: Sendable, Equatable {
         return min(100, (Double(usedBytes) / Double(totalBytes)) * 100)
     }
 
+    var pressureLevel: MemoryPressureLevel {
+        if usagePercent >= 85 { return .high }
+        if usagePercent >= 70 { return .elevated }
+        return .normal
+    }
+
     static let zero = MemoryMetrics(
         usedBytes: 0,
         totalBytes: ProcessInfo.processInfo.physicalMemory,
         activeBytes: 0,
         wiredBytes: 0,
-        compressedBytes: 0
+        compressedBytes: 0,
+        inactiveBytes: 0,
+        purgeableBytes: 0
     )
+}
+
+struct RunningUserApp: Identifiable, Sendable, Equatable {
+    let id: Int32
+    let name: String
+    let bundleIdentifier: String?
+    let bundleURL: URL?
+    let memoryBytes: Int64
+}
+
+struct MemoryPurgeResult: Sendable, Equatable {
+    let succeeded: Bool
+    let wasCancelled: Bool
+    let freedBytes: Int64
+    let beforeReclaimableBytes: UInt64
+    let afterReclaimableBytes: UInt64
+    let message: String
+    let timestamp: Date
+
+    init(
+        succeeded: Bool,
+        wasCancelled: Bool = false,
+        freedBytes: Int64,
+        beforeReclaimableBytes: UInt64,
+        afterReclaimableBytes: UInt64,
+        message: String,
+        timestamp: Date = Date()
+    ) {
+        self.succeeded = succeeded
+        self.wasCancelled = wasCancelled
+        self.freedBytes = freedBytes
+        self.beforeReclaimableBytes = beforeReclaimableBytes
+        self.afterReclaimableBytes = afterReclaimableBytes
+        self.message = message
+        self.timestamp = timestamp
+    }
 }
 
 struct DiskMetrics: Sendable, Equatable {

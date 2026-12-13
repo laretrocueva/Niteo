@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/laretrocueva/Niteo/releases/latest"><strong>Descargar Niteo-1.0.0-macOS.dmg</strong></a> ·
+  <a href="https://github.com/laretrocueva/Niteo/releases/latest"><strong>Descargar Niteo-1.1.0-macOS.dmg</strong></a> ·
   <a href="#módulos-incluidos">Características</a> ·
   <a href="#compilación-y-empaquetado">Compilar desde código</a>
 </p>
@@ -43,13 +43,13 @@
 | **Espacio y Duplicados** | **Mapa de Espacio (Space Lens)** interactivo por carpetas, **Buscador de Archivos Grandes** (por tamaño y tipo) y **Buscador de Duplicados exactos SHA-256 (`CryptoKit`)** que siempre protege al menos 1 copia original. |
 | **Auditoría de Seguridad** | Comprobación real de **FileVault**, **Gatekeeper**, **SIP**, **Firewall** y actualizaciones; inspector de **`LaunchAgents` / `LaunchDaemons`** con verificación `codesign`; y verificador de firmas digitales de apps en `/Applications`. |
 | **Mantenimiento y Batería** | **Salud real de la batería** desde IOKit (`AppleRawMaxCapacity / DesignCapacity`, `mAh` reales vs. fábrica, ciclos restantes, vatios y voltaje), reinicio de Quick Look, reconstrucción de LaunchServices (*Abrir con…*), caché DNS, archivado de descargas >60 días y **exportación de informe de salud en Markdown**. |
-| **Monitor y Barra de Menú** | Telemetría Darwin/Mach en vivo cada 2s (**CPU**, **RAM Activa/Comprimida**, **Disco APFS**, **Red subida/bajada**, **Batería** y **Top procesos**) + widget compacto en la barra superior (`MenuBarExtra`). |
+| **Monitor, RAM y Barra de Menú** | Telemetría Darwin/Mach en vivo cada 2s (**CPU**, **RAM Activa/Comprimida/Purgable**, **Disco APFS**, **Red subida/bajada**, **Batería** y **Top procesos**), **Liberador de Memoria RAM (`/usr/sbin/purge`)** con cierre seguro de apps pesadas (incluyendo procesos auxiliares) y widget en la barra superior (`MenuBarExtra`). |
 
 ---
 
 ## Instalación rápida (DMG)
 
-1. Descarga **`Niteo-1.0.0-macOS.dmg`** desde la sección de [Releases](https://github.com/laretrocueva/Niteo/releases/latest).
+1. Descarga **`Niteo-1.1.0-macOS.dmg`** desde la sección de [Releases](https://github.com/laretrocueva/Niteo/releases/latest).
 2. Abre el `.dmg` y arrastra **Niteo** a tu carpeta **Aplicaciones**.
 3. *(Nota sobre firma)* La versión open-source en GitHub Releases se distribuye con firma local (*ad-hoc*). Si macOS muestra un aviso la primera vez que la abres:
    - Ve a **Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente**, o
@@ -68,7 +68,7 @@ Niteo/
 │   │                 #   DuplicateFinder SHA-256, SecurityAudit, Maintenance, SystemMonitor)
 │   ├── Views/        # Interfaz 100% SwiftUI nativa para macOS
 │   └── Resources/    # Assets (AppIcon 16px–1024px) e Info.plist
-├── NiteoTests/       # Pruebas unitarias XCTest (10 tests cubriendo todos los motores)
+├── NiteoTests/       # Pruebas unitarias XCTest (12 tests cubriendo todos los motores)
 ├── scripts/          # Empaquetador Release .dmg (ad-hoc o Developer ID + notarización)
 └── project.yml       # Especificación XcodeGen
 ```

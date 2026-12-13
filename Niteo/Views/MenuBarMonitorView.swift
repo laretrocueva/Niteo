@@ -61,6 +61,35 @@ struct MenuBarMonitorView: View {
 
             Divider()
 
+            Button {
+                Task { await appState.purgeInactiveMemory() }
+            } label: {
+                if appState.isPurgingMemory {
+                    HStack(spacing: 6) {
+                        ProgressView().controlSize(.mini)
+                        Text("Liberando RAM...")
+                    }
+                    .frame(maxWidth: .infinity)
+                } else {
+                    Label(
+                        "Liberar RAM (\(ByteFormatting.format(snapshot.memory.reclaimableBytes)) purgable)",
+                        systemImage: "bolt.circle"
+                    )
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.indigo)
+            .controlSize(.small)
+            .disabled(appState.isPurgingMemory)
+
+            if let purge = appState.lastMemoryPurgeResult {
+                Text(purge.message)
+                    .font(.caption2)
+                    .foregroundStyle(purge.succeeded ? .green : .secondary)
+                    .lineLimit(2)
+            }
+
             HStack(spacing: 8) {
                 Button {
                     openMainWindow()
@@ -68,7 +97,7 @@ struct MenuBarMonitorView: View {
                     Label("Abrir Niteo", systemImage: "macwindow")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.bordered)
                 .controlSize(.small)
 
                 Button {

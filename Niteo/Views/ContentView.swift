@@ -63,7 +63,7 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Niteo")
                         .font(.system(size: 16, weight: .bold, design: .rounded))
-                    Text("v1.0.0 · Suite macOS")
+                    Text("v1.1.0 · Suite macOS")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }

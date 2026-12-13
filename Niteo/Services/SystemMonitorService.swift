@@ -150,6 +150,8 @@ actor SystemMonitorService {
         let active = UInt64(vmStats.active_count) * pageSize
         let wired = UInt64(vmStats.wire_count) * pageSize
         let compressed = UInt64(vmStats.compressor_page_count) * pageSize
+        let inactive = UInt64(vmStats.inactive_count) * pageSize
+        let purgeable = UInt64(vmStats.purgeable_count) * pageSize
         let used = min(totalBytes, active + wired + compressed)
 
         return MemoryMetrics(
@@ -157,7 +159,9 @@ actor SystemMonitorService {
             totalBytes: totalBytes,
             activeBytes: active,
             wiredBytes: wired,
-            compressedBytes: compressed
+            compressedBytes: compressed,
+            inactiveBytes: inactive,
+            purgeableBytes: purgeable
         )
     }
 
