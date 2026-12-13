@@ -228,54 +228,106 @@ actor SystemMonitorService {
     }
 
     private func readBatteryMetrics() -> BatteryMetrics {
-        let out = CommandRunner.run("/usr/sbin/ioreg", arguments: ["-rn", "AppleSmartBattery", "-d1"])
-        let text = out.stdout
-        guard out.exitCode == 0, text.contains("AppleSmartBattery") else {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/sbin/ioreg")
+        process.arguments = ["-rw0", "-c", "AppleSmartBattery", "-a"]
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = Pipe()
+
+        do {
+            try process.run()
+        } catch {
+            return .desktop
+        }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+
+        guard process.terminationStatus == 0, !data.isEmpty else {
+            return .desktop
+        }
+        return Self.parseBatteryPlistData(data)
+    }
+
+    nonisolated static func parseBatteryPlistData(_ data: Data) -> BatteryMetrics {
+        guard let root = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [[String: Any]],
+              let dict = root.first else {
             return .desktop
         }
 
-        func extractInt(_ key: String) -> Int? {
-            for line in text.components(separatedBy: .newlines) {
-                if line.contains("\"\(key)\" = ") {
-                    let parts = line.components(separatedBy: "=")
-                    if let last = parts.last {
-                        let digits = last.trimmingCharacters(in: .whitespacesAndNewlines)
-                        if let val = Int(digits) { return val }
-                    }
-                }
-            }
+        let installed = (dict["BatteryInstalled"] as? Bool) ?? true
+        guard installed else { return .desktop }
+
+        let batteryData = dict["BatteryData"] as? [String: Any]
+
+        func intValue(_ key: String) -> Int? {
+            if let v = dict[key] as? Int { return v }
+            if let v = dict[key] as? NSNumber { return v.intValue }
+            if let v = batteryData?[key] as? Int { return v }
+            if let v = batteryData?[key] as? NSNumber { return v.intValue }
             return nil
         }
 
-        func extractBool(_ key: String) -> Bool {
-            for line in text.components(separatedBy: .newlines) {
-                if line.contains("\"\(key)\" = ") {
-                    return line.contains("Yes")
-                }
-            }
-            return false
+        func nestedFirstInt(_ key: String) -> Int? {
+            if let v = batteryData?[key] as? Int, v > 0 { return v }
+            if let v = batteryData?[key] as? NSNumber, v.intValue > 0 { return v.intValue }
+            if let v = dict[key] as? Int, v > 0 { return v }
+            if let v = dict[key] as? NSNumber, v.intValue > 0 { return v.intValue }
+            return nil
         }
 
-        let currentCap = extractInt("CurrentCapacity") ?? 100
-        let maxCap = extractInt("AppleRawMaxCapacity") ?? extractInt("MaxCapacity")
-        let designCap = extractInt("DesignCapacity")
-        let cycles = extractInt("CycleCount") ?? 0
-        let tempRaw = extractInt("Temperature")
-        let tempC = tempRaw.map { Double($0) / 100.0 }
+        let currentPercent = min(100, max(0, intValue("CurrentCapacity") ?? 100))
+        let isCharging = (dict["IsCharging"] as? Bool) ?? false
+        let isPluggedIn = (dict["ExternalConnected"] as? Bool) ?? false
+        let cycleCount = intValue("CycleCount") ?? 0
+        let designCycleCount = intValue("DesignCycleCount9C") ?? 1000
 
-        var healthPct: Int?
-        if let maxCap, let designCap, designCap > 0 {
-            healthPct = min(100, Int((Double(maxCap) / Double(designCap) * 100).rounded()))
+        let designCapacity = nestedFirstInt("DesignCapacity")
+        let rawMaxCapacity = nestedFirstInt("AppleRawMaxCapacity") ?? nestedFirstInt("FullChargeCapacity")
+        let nominalCapacity = nestedFirstInt("NominalChargeCapacity")
+        let rawCurrentCapacity = nestedFirstInt("AppleRawCurrentCapacity") ?? nestedFirstInt("RemainingCapacity")
+
+        let voltageMV = intValue("Voltage") ?? intValue("AppleRawBatteryVoltage")
+        let voltageVolts = voltageMV.map { Double($0) / 1000.0 }
+
+        var powerWatts: Double?
+        if let vMV = voltageMV, let ampMA = intValue("InstantAmperage") ?? intValue("Amperage") {
+            let watts = abs(Double(vMV) * Double(ampMA)) / 1_000_000.0
+            if watts > 0.05 && watts < 300 {
+                powerWatts = watts
+            }
+        }
+
+        let timeRemaining = intValue("TimeRemaining") ?? nestedFirstInt("AvgTimeToEmpty")
+        let permanentFailure = (intValue("PermanentFailureStatus") ?? 0) != 0
+
+        var tempCelsius: Double?
+        if let rawTemp = intValue("Temperature"), rawTemp > 0 {
+            if rawTemp > 10_000 {
+                tempCelsius = (Double(rawTemp) - 27_315.0) / 100.0
+            } else if rawTemp > 100 {
+                tempCelsius = Double(rawTemp) / 100.0
+            } else {
+                tempCelsius = Double(rawTemp)
+            }
         }
 
         return BatteryMetrics(
             hasBattery: true,
-            currentPercent: min(100, max(0, currentCap)),
-            isCharging: extractBool("IsCharging"),
-            isPluggedIn: extractBool("ExternalConnected"),
-            cycleCount: cycles,
-            healthPercent: healthPct,
-            temperatureCelsius: tempC
+            currentPercent: currentPercent,
+            isCharging: isCharging,
+            isPluggedIn: isPluggedIn,
+            cycleCount: cycleCount,
+            designCycleCount: designCycleCount,
+            designCapacityMAh: designCapacity,
+            rawMaxCapacityMAh: rawMaxCapacity,
+            nominalCapacityMAh: nominalCapacity,
+            currentCapacityMAh: rawCurrentCapacity,
+            voltageVolts: voltageVolts,
+            powerWatts: powerWatts,
+            timeRemainingMinutes: timeRemaining,
+            temperatureCelsius: tempCelsius,
+            permanentFailure: permanentFailure
         )
     }
 

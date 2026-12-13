@@ -65,14 +65,65 @@ struct NetworkMetrics: Sendable, Equatable {
     static let zero = NetworkMetrics(bytesInPerSec: 0, bytesOutPerSec: 0)
 }
 
+enum BatteryCondition: String, Sendable, Equatable {
+    case optimal = "Óptima"
+    case good = "Buena"
+    case degraded = "Desgastada"
+    case serviceRecommended = "Mantenimiento recomendado"
+}
+
 struct BatteryMetrics: Sendable, Equatable {
     let hasBattery: Bool
     let currentPercent: Int
     let isCharging: Bool
     let isPluggedIn: Bool
     let cycleCount: Int
-    let healthPercent: Int?
+    let designCycleCount: Int
+    let designCapacityMAh: Int?
+    let rawMaxCapacityMAh: Int?
+    let nominalCapacityMAh: Int?
+    let currentCapacityMAh: Int?
+    let voltageVolts: Double?
+    let powerWatts: Double?
+    let timeRemainingMinutes: Int?
     let temperatureCelsius: Double?
+    let permanentFailure: Bool
+
+    /// Real measured battery health based on AppleRawMaxCapacity / DesignCapacity.
+    var realHealthPercent: Double? {
+        guard let maxCap = rawMaxCapacityMAh, let design = designCapacityMAh, design > 0 else {
+            return nil
+        }
+        return min(105.0, max(0.0, (Double(maxCap) / Double(design)) * 100.0))
+    }
+
+    /// macOS System Settings style health based on NominalChargeCapacity / DesignCapacity (clamped at 100%).
+    var macOSHealthPercent: Int? {
+        let cap = nominalCapacityMAh ?? rawMaxCapacityMAh
+        guard let cap, let design = designCapacityMAh, design > 0 else { return nil }
+        return min(100, max(0, Int((Double(cap) / Double(design) * 100.0).rounded())))
+    }
+
+    var cycleUsagePercent: Double {
+        guard designCycleCount > 0 else { return 0 }
+        return min(100, (Double(cycleCount) / Double(designCycleCount)) * 100.0)
+    }
+
+    var condition: BatteryCondition {
+        if permanentFailure { return .serviceRecommended }
+        let health = realHealthPercent ?? Double(macOSHealthPercent ?? 100)
+        if health < 75 || cycleCount > designCycleCount { return .serviceRecommended }
+        if health < 80 { return .degraded }
+        if health < 90 { return .good }
+        return .optimal
+    }
+
+    var formattedTimeRemaining: String? {
+        guard let mins = timeRemainingMinutes, mins > 0, mins < 60 * 48 else { return nil }
+        let hours = mins / 60
+        let rem = mins % 60
+        return hours > 0 ? "\(hours)h \(rem)m" : "\(rem)m"
+    }
 
     static let desktop = BatteryMetrics(
         hasBattery: false,
@@ -80,8 +131,16 @@ struct BatteryMetrics: Sendable, Equatable {
         isCharging: false,
         isPluggedIn: true,
         cycleCount: 0,
-        healthPercent: nil,
-        temperatureCelsius: nil
+        designCycleCount: 1000,
+        designCapacityMAh: nil,
+        rawMaxCapacityMAh: nil,
+        nominalCapacityMAh: nil,
+        currentCapacityMAh: nil,
+        voltageVolts: nil,
+        powerWatts: nil,
+        timeRemainingMinutes: nil,
+        temperatureCelsius: nil,
+        permanentFailure: false
     )
 }
 

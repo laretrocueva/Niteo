@@ -108,8 +108,15 @@ actor MaintenanceService {
         ]
 
         if snapshot.battery.hasBattery {
-            let health = snapshot.battery.healthPercent.map { "\($0)%" } ?? "N/D"
-            lines.append("- **Batería:** \(snapshot.battery.currentPercent)% · Ciclos: \(snapshot.battery.cycleCount) · Salud: \(health)")
+            let realHealth = snapshot.battery.realHealthPercent.map { String(format: "%.1f%%", $0) } ?? "N/D"
+            let macHealth = snapshot.battery.macOSHealthPercent.map { "\($0)%" } ?? "N/D"
+            let capDetail: String
+            if let raw = snapshot.battery.rawMaxCapacityMAh, let design = snapshot.battery.designCapacityMAh {
+                capDetail = " (\(raw) / \(design) mAh)"
+            } else {
+                capDetail = ""
+            }
+            lines.append("- **Batería:** \(snapshot.battery.currentPercent)% · Salud real: \(realHealth)\(capDetail) · Salud macOS: \(macHealth) · Ciclos: \(snapshot.battery.cycleCount)/\(snapshot.battery.designCycleCount) · Estado: \(snapshot.battery.condition.rawValue)")
         } else {
             lines.append("- **Batería:** Mac de escritorio (sin batería interna)")
         }

@@ -157,9 +157,10 @@ struct SystemMonitorView: View {
             InfoPill(label: "Tiempo encendido", value: snapshot.formattedUptime)
             if snapshot.battery.hasBattery {
                 Divider().frame(height: 28)
+                let healthText = snapshot.battery.realHealthPercent.map { String(format: " · Salud %.1f%%", $0) } ?? ""
                 InfoPill(
                     label: "Batería",
-                    value: "\(snapshot.battery.currentPercent)% · \(snapshot.battery.cycleCount) ciclos"
+                    value: "\(snapshot.battery.currentPercent)%\(healthText) · \(snapshot.battery.cycleCount) ciclos"
                 )
             }
             Spacer()

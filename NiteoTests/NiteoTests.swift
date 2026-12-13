@@ -190,4 +190,37 @@ final class NiteoTests: XCTestCase {
         XCTAssertTrue(ByteFormatting.format(Int64(5 * 1_000_000)).contains("MB"))
         XCTAssertTrue(ByteFormatting.formatSpeed(2_500_000).hasSuffix("/s"))
     }
+
+    func testBatteryPlistParsingComputesRealHealthPercent() throws {
+        let samplePlist: [[String: Any]] = [[
+            "BatteryInstalled": true,
+            "CurrentCapacity": 42,
+            "CycleCount": 14,
+            "DesignCycleCount9C": 1000,
+            "ExternalConnected": false,
+            "IsCharging": false,
+            "Voltage": 11425,
+            "InstantAmperage": -543,
+            "TimeRemaining": 269,
+            "BatteryData": [
+                "DesignCapacity": 4629,
+                "AppleRawMaxCapacity": 4546,
+                "NominalChargeCapacity": 4673,
+                "AppleRawCurrentCapacity": 1844
+            ]
+        ]]
+        let data = try PropertyListSerialization.data(fromPropertyList: samplePlist, format: .xml, options: 0)
+        let metrics = SystemMonitorService.parseBatteryPlistData(data)
+
+        XCTAssertTrue(metrics.hasBattery)
+        XCTAssertEqual(metrics.currentPercent, 42)
+        XCTAssertEqual(metrics.cycleCount, 14)
+        XCTAssertEqual(metrics.designCycleCount, 1000)
+        XCTAssertEqual(metrics.rawMaxCapacityMAh, 4546)
+        XCTAssertEqual(metrics.designCapacityMAh, 4629)
+        XCTAssertEqual(metrics.macOSHealthPercent, 100)
+        XCTAssertEqual(metrics.realHealthPercent ?? 0, 98.2069, accuracy: 0.05)
+        XCTAssertEqual(metrics.condition, .optimal)
+        XCTAssertEqual(metrics.formattedTimeRemaining, "4h 29m")
+    }
 }

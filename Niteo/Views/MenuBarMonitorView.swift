@@ -52,7 +52,8 @@ struct MenuBarMonitorView: View {
                     .foregroundStyle(.secondary)
                 Spacer()
                 if snapshot.battery.hasBattery {
-                    Label("\(snapshot.battery.currentPercent)%", systemImage: snapshot.battery.isCharging ? "battery.100percent.bolt" : "battery.100percent")
+                    let healthSuffix = snapshot.battery.realHealthPercent.map { String(format: " (%.0f%% vida)", $0) } ?? ""
+                    Label("\(snapshot.battery.currentPercent)%\(healthSuffix)", systemImage: snapshot.battery.isCharging ? "battery.100percent.bolt" : "battery.100percent")
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(.green)
                 }
