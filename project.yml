@@ -1,0 +1,61 @@
+name: Niteo
+options:
+  bundleIdPrefix: io.github.laretrocueva
+  deploymentTarget:
+    macOS: "15.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+  defaultConfig: Debug
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "15.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    PRODUCT_NAME: $(TARGET_NAME)
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: "-"
+    ENABLE_HARDENED_RUNTIME: YES
+    ENABLE_APP_SANDBOX: NO
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    SWIFT_STRICT_CONCURRENCY: complete
+
+targets:
+  Niteo:
+    type: application
+    platform: macOS
+    sources:
+      - path: Niteo
+        excludes:
+          - "**/.DS_Store"
+    info:
+      path: Niteo/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Niteo
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSApplicationCategoryType: public.app-category.utilities
+        LSMinimumSystemVersion: "$(MACOSX_DEPLOYMENT_TARGET)"
+        NSHumanReadableCopyright: "Copyright © 2026 Plodi. MIT License."
+        NSPrincipalClass: NSApplication
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.laretrocueva.niteo
+        COMBINE_HIDPI_IMAGES: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+
+  NiteoTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: NiteoTests
+    dependencies:
+      - target: Niteo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.laretrocueva.niteo.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Niteo.app/Contents/MacOS/Niteo"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        GENERATE_INFOPLIST_FILE: YES

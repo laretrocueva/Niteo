@@ -1,0 +1,506 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		3D115A600A6D5C4AA3FD058A /* CleanupModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E611408F6893CEA67C5C9E4B /* CleanupModels.swift */; };
+		47CF79E4E94C15120B5E4600 /* SystemMonitorService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48DDF10D7D5AC94B2D495EE7 /* SystemMonitorService.swift */; };
+		58CF1E8206B46CF2B25B1FAB /* SmartScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAF990F8168A91F545E32E61 /* SmartScanView.swift */; };
+		5C411E2F58CCE685DA71E81D /* NiteoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71D8A7058343782F7ED78BF2 /* NiteoApp.swift */; };
+		622BB12EC503573B7FEDF97C /* JunkCleanupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EA3CC6DACFDBAD56F5FD343 /* JunkCleanupView.swift */; };
+		764E6BD83640CEFA6B820C9B /* ComingSoonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4777801FEA0F07314D7402 /* ComingSoonView.swift */; };
+		7B40AE1E85356C911BF98A1C /* NiteoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2332340BDF71E951114A746 /* NiteoTests.swift */; };
+		8E44CB9C947ED28E810C7ADE /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF4936617795D6661579AB9A /* AppState.swift */; };
+		920EDFFD8F6DE0C02AB58F06 /* SafeCleanerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7418F059334C8B6A7B2F7952 /* SafeCleanerService.swift */; };
+		93087FDAEB8F10FF092A6136 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8827E3ADBAC4DB0ADD4EE677 /* Assets.xcassets */; };
+		A050885AA0E16BC5F1EC14F5 /* JunkScannerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46E93A3348384010ABA06E10 /* JunkScannerService.swift */; };
+		B7D28F93A354CF54CC460608 /* SystemMonitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A4F3A8EC3EB97520619340A /* SystemMonitorView.swift */; };
+		C44451AE33D32F2ECABD02EE /* NavigationSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8424B8A14A251CDF119D2170 /* NavigationSection.swift */; };
+		D114BCB0FF20D3997D8A1922 /* SystemMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BE46732B94674DCAE1A189B /* SystemMetrics.swift */; };
+		E9144D5A98BD7A7E98A524A7 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0496887983740DFF28F48B8E /* ContentView.swift */; };
+		FEBB8524A0B14D594AA997F4 /* MenuBarMonitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4F74FEC0FBC47C18E3ACFCB /* MenuBarMonitorView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		6AA20BD927277AE7A47AD917 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B44F6ECB2029CA2AEC29A003 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3B4F04CEC1E12ADD657F3237;
+			remoteInfo = Niteo;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0496887983740DFF28F48B8E /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		1EA3CC6DACFDBAD56F5FD343 /* JunkCleanupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JunkCleanupView.swift; sourceTree = "<group>"; };
+		247C2F249042F1F47E262F0B /* Niteo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Niteo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		46E93A3348384010ABA06E10 /* JunkScannerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JunkScannerService.swift; sourceTree = "<group>"; };
+		48DDF10D7D5AC94B2D495EE7 /* SystemMonitorService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMonitorService.swift; sourceTree = "<group>"; };
+		4D4777801FEA0F07314D7402 /* ComingSoonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComingSoonView.swift; sourceTree = "<group>"; };
+		5BE46732B94674DCAE1A189B /* SystemMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMetrics.swift; sourceTree = "<group>"; };
+		6A4F3A8EC3EB97520619340A /* SystemMonitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMonitorView.swift; sourceTree = "<group>"; };
+		71D8A7058343782F7ED78BF2 /* NiteoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NiteoApp.swift; sourceTree = "<group>"; };
+		7418F059334C8B6A7B2F7952 /* SafeCleanerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafeCleanerService.swift; sourceTree = "<group>"; };
+		8424B8A14A251CDF119D2170 /* NavigationSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationSection.swift; sourceTree = "<group>"; };
+		8827E3ADBAC4DB0ADD4EE677 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A13848F39A22C28FCF9271BA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A2332340BDF71E951114A746 /* NiteoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NiteoTests.swift; sourceTree = "<group>"; };
+		B4F74FEC0FBC47C18E3ACFCB /* MenuBarMonitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarMonitorView.swift; sourceTree = "<group>"; };
+		BE09D05D154097948FDC0475 /* NiteoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NiteoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CAF990F8168A91F545E32E61 /* SmartScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartScanView.swift; sourceTree = "<group>"; };
+		E611408F6893CEA67C5C9E4B /* CleanupModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupModels.swift; sourceTree = "<group>"; };
+		FF4936617795D6661579AB9A /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		035046D2C4E3945EDB785257 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				8827E3ADBAC4DB0ADD4EE677 /* Assets.xcassets */,
+				A13848F39A22C28FCF9271BA /* Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		06479DD38261A3C05D7D957E /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				4D4777801FEA0F07314D7402 /* ComingSoonView.swift */,
+				0496887983740DFF28F48B8E /* ContentView.swift */,
+				1EA3CC6DACFDBAD56F5FD343 /* JunkCleanupView.swift */,
+				B4F74FEC0FBC47C18E3ACFCB /* MenuBarMonitorView.swift */,
+				CAF990F8168A91F545E32E61 /* SmartScanView.swift */,
+				6A4F3A8EC3EB97520619340A /* SystemMonitorView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		09BBF753FE4983760C626C8C /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				E611408F6893CEA67C5C9E4B /* CleanupModels.swift */,
+				8424B8A14A251CDF119D2170 /* NavigationSection.swift */,
+				5BE46732B94674DCAE1A189B /* SystemMetrics.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		6D2F615AF6A6557F8B805E0F /* NiteoTests */ = {
+			isa = PBXGroup;
+			children = (
+				A2332340BDF71E951114A746 /* NiteoTests.swift */,
+			);
+			path = NiteoTests;
+			sourceTree = "<group>";
+		};
+		889008D18E326C0D1574976B /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				46E93A3348384010ABA06E10 /* JunkScannerService.swift */,
+				7418F059334C8B6A7B2F7952 /* SafeCleanerService.swift */,
+				48DDF10D7D5AC94B2D495EE7 /* SystemMonitorService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		9FB0FD8B8A023A6991FA5CC3 = {
+			isa = PBXGroup;
+			children = (
+				D1DB72B05B6D9DAFE719668B /* Niteo */,
+				6D2F615AF6A6557F8B805E0F /* NiteoTests */,
+				D26B6A8FFE645DB1EF0682FC /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D1DB72B05B6D9DAFE719668B /* Niteo */ = {
+			isa = PBXGroup;
+			children = (
+				E8E347D3DBC9421DA14B7F42 /* App */,
+				09BBF753FE4983760C626C8C /* Models */,
+				035046D2C4E3945EDB785257 /* Resources */,
+				889008D18E326C0D1574976B /* Services */,
+				06479DD38261A3C05D7D957E /* Views */,
+			);
+			path = Niteo;
+			sourceTree = "<group>";
+		};
+		D26B6A8FFE645DB1EF0682FC /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				247C2F249042F1F47E262F0B /* Niteo.app */,
+				BE09D05D154097948FDC0475 /* NiteoTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E8E347D3DBC9421DA14B7F42 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				FF4936617795D6661579AB9A /* AppState.swift */,
+				71D8A7058343782F7ED78BF2 /* NiteoApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3B4F04CEC1E12ADD657F3237 /* Niteo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E49D02BC8465F24FCF22E03A /* Build configuration list for PBXNativeTarget "Niteo" */;
+			buildPhases = (
+				3F45D9683AB6220590C556DC /* Sources */,
+				803ED519C0DDE134FDB15BBA /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Niteo;
+			packageProductDependencies = (
+			);
+			productName = Niteo;
+			productReference = 247C2F249042F1F47E262F0B /* Niteo.app */;
+			productType = "com.apple.product-type.application";
+		};
+		5B446F11FFD0F0F1AC8D389D /* NiteoTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F275FD16A5EE05E5423E75BF /* Build configuration list for PBXNativeTarget "NiteoTests" */;
+			buildPhases = (
+				D05E5D1C8D8D9D7B42C9F502 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A6CA7849971FF939603E9600 /* PBXTargetDependency */,
+			);
+			name = NiteoTests;
+			packageProductDependencies = (
+			);
+			productName = NiteoTests;
+			productReference = BE09D05D154097948FDC0475 /* NiteoTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B44F6ECB2029CA2AEC29A003 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					3B4F04CEC1E12ADD657F3237 = {
+						ProvisioningStyle = Automatic;
+					};
+					5B446F11FFD0F0F1AC8D389D = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = F11CBE03E7D04D396B515378 /* Build configuration list for PBXProject "Niteo" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 9FB0FD8B8A023A6991FA5CC3;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = D26B6A8FFE645DB1EF0682FC /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3B4F04CEC1E12ADD657F3237 /* Niteo */,
+				5B446F11FFD0F0F1AC8D389D /* NiteoTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		803ED519C0DDE134FDB15BBA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				93087FDAEB8F10FF092A6136 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3F45D9683AB6220590C556DC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8E44CB9C947ED28E810C7ADE /* AppState.swift in Sources */,
+				3D115A600A6D5C4AA3FD058A /* CleanupModels.swift in Sources */,
+				764E6BD83640CEFA6B820C9B /* ComingSoonView.swift in Sources */,
+				E9144D5A98BD7A7E98A524A7 /* ContentView.swift in Sources */,
+				622BB12EC503573B7FEDF97C /* JunkCleanupView.swift in Sources */,
+				A050885AA0E16BC5F1EC14F5 /* JunkScannerService.swift in Sources */,
+				FEBB8524A0B14D594AA997F4 /* MenuBarMonitorView.swift in Sources */,
+				C44451AE33D32F2ECABD02EE /* NavigationSection.swift in Sources */,
+				5C411E2F58CCE685DA71E81D /* NiteoApp.swift in Sources */,
+				920EDFFD8F6DE0C02AB58F06 /* SafeCleanerService.swift in Sources */,
+				58CF1E8206B46CF2B25B1FAB /* SmartScanView.swift in Sources */,
+				D114BCB0FF20D3997D8A1922 /* SystemMetrics.swift in Sources */,
+				47CF79E4E94C15120B5E4600 /* SystemMonitorService.swift in Sources */,
+				B7D28F93A354CF54CC460608 /* SystemMonitorView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D05E5D1C8D8D9D7B42C9F502 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7B40AE1E85356C911BF98A1C /* NiteoTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A6CA7849971FF939603E9600 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3B4F04CEC1E12ADD657F3237 /* Niteo */;
+			targetProxy = 6AA20BD927277AE7A47AD917 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0677F8A96094182AAB8E267D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.laretrocueva.niteo.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Niteo.app/Contents/MacOS/Niteo";
+			};
+			name = Release;
+		};
+		1440F156BC220CA7ACAFAB78 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		268ADAE9BFC59DFA147F58CD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Niteo/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.laretrocueva.niteo;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		79694A40D6428148E6A76141 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		7B0B06D1615EBAB2BA521355 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Niteo/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.laretrocueva.niteo;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		E87601645CFB2490B344E462 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.laretrocueva.niteo.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Niteo.app/Contents/MacOS/Niteo";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		E49D02BC8465F24FCF22E03A /* Build configuration list for PBXNativeTarget "Niteo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7B0B06D1615EBAB2BA521355 /* Debug */,
+				268ADAE9BFC59DFA147F58CD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F11CBE03E7D04D396B515378 /* Build configuration list for PBXProject "Niteo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1440F156BC220CA7ACAFAB78 /* Debug */,
+				79694A40D6428148E6A76141 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F275FD16A5EE05E5423E75BF /* Build configuration list for PBXNativeTarget "NiteoTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E87601645CFB2490B344E462 /* Debug */,
+				0677F8A96094182AAB8E267D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B44F6ECB2029CA2AEC29A003 /* Project object */;
+}
